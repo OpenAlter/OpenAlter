@@ -1,0 +1,79 @@
+# ═══════════════════════════════════════════════════════════
+# OpenAlter — Docker Compose
+# ═══════════════════════════════════════════════════════════
+#
+# Quick start:
+#   1. cp operator.yaml.example config/operator.yaml
+#   2. Edit config/operator.yaml with your settings
+#   3. docker compose up -d
+#   4. Open http://localhost:3847
+#
+# Note: Run `npm run build` before `docker build` to compile
+# TypeScript sources into dist/.
+#
+# macOS: the bundled Ollama runs CPU-only (Docker can't see Metal).
+# For 10–30× faster inference via host Ollama, copy
+# docker-compose.override.yml.example to docker-compose.override.yml.
+# ─────────────────────────────────────────────────────────
+
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: openalter-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+    # Uncomment for NVIDIA GPU support:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  openalter:
+    build: .
+    container_name: openalter
+    depends_on:
+      - ollama
+    volumes:
+      # Mount the whole config directory (read-write) so:
+      #   - operator.yaml / filters.yaml / platforms.yaml hot-edits persist
+      #   - credentials.enc (encrypted credential store) survives restarts
+      #   - config/history/ rotated backups persist
+      - ./config:/app/config
+      - openalter_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock   # Docker socket for spawning scraper/reauth containers
+    ports:
+      - "3847:3000"
+    environment:
+      - OLLAMA_URL=http://ollama:11434
+      - MASTER_KEY=${MASTER_KEY:-changeme}   # Set via: MASTER_KEY=yourpass docker compose up
+      - HOST=0.0.0.0                         # Bind to all interfaces for Docker port forwarding
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ─────────────────────────────────────────────────────────
+  # Scraper image — built but never auto-started.
+  # OpenAlter spawns scraper/login containers on demand via
+  # the Docker socket when `scheduler.adapter: docker` is set.
+  # `docker compose build` builds this alongside openalter.
+  # ─────────────────────────────────────────────────────────
+  openalter-scraper:
+    image: openalter-scraper:latest
+    build: ./scraper
+    profiles: ["build-only"]
+
+volumes:
+  ollama_data:
+  openalter_data:

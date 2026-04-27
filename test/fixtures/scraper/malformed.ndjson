@@ -1,0 +1,4 @@
+this is not json
+{"also": "not a valid NormalizedPost"}
+[1, 2, 3]
+null

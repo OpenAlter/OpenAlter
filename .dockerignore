@@ -1,0 +1,26 @@
+# OpenAlter — .dockerignore
+# Excludes source files, tests, and secrets from Docker build context.
+# Config files are mounted at runtime via docker-compose.yml volumes.
+
+node_modules
+dashboard/node_modules
+.git
+.github
+src
+dashboard/src
+test
+specs
+docs
+deploy
+tools
+scripts
+*.md
+.env
+.gitignore
+tsconfig.json
+dashboard/tsconfig*.json
+config/operator.yaml
+config/filters.yaml
+config/platforms.yaml
+config/history
+data

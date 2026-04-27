@@ -1,0 +1,82 @@
+OpenAlter
+Copyright 2026 The OpenAlter Authors
+
+Exclusive exploitation rights (výhradní výkon majetkových autorských
+práv) to the OpenAlter project are held by YDEAL MEDIA GROUP s.r.o.,
+a limited liability company incorporated under the laws of the Czech
+Republic, with its registered office in Prague, Czech Republic,
+company identification number (IČO): 05179408, registered in the
+Commercial Register maintained by the Municipal Court in Prague,
+File No. C 259551.
+
+This product includes software developed by The OpenAlter Authors
+and the OpenAlter community. Individual contributor attributions
+are preserved in the project's version control history.
+
+===============================================================================
+
+TRADEMARK NOTICE
+
+"OpenAlter" and the OpenAlter logo (collectively, the "OpenAlter Marks")
+are trademarks of YDEAL MEDIA GROUP s.r.o. A trademark registration with
+the European Union Intellectual Property Office (EUIPO) is pending.
+
+Use of the OpenAlter Marks is governed by the OpenAlter Trademark Policy,
+available at:
+
+    https://openalter.md/trademark
+
+The Apache License 2.0, under which this software is distributed, does
+not grant any rights to use the OpenAlter Marks (see Apache License 2.0,
+Section 6). Forks, derivative works, and third-party commercial products
+must use distinct branding and must not use the OpenAlter Marks in a way
+that creates confusion about the origin, affiliation, or endorsement of
+such forks or works.
+
+For trademark questions, permission requests, or to report misuse,
+contact: <TRADEMARK CONTACT EMAIL — e.g., trademark@openalter.md>
+
+===============================================================================
+
+THIRD-PARTY COMPONENTS
+
+This product includes software components developed by third parties,
+licensed under their respective terms. Apache License 2.0, Section 4(d)
+requires that copyright, patent, trademark, and attribution notices from
+such third-party components be preserved in distributions of this Work
+and its Derivative Works.
+
+A complete and current list of third-party components, their licenses,
+and their attribution notices is maintained in the project's Software
+Bill of Materials (SBOM), available in the SBOM/ directory of the source
+distribution and attached to each release artifact.
+
+Major third-party components (non-exhaustive — see SBOM for the complete
+list with versions and licenses):
+
+    <TODO: Generate via `syft dir:. -o cyclonedx-json` or `ort analyze`,
+    then list top-level dependencies here with their licenses. For any
+    Apache-licensed components, include the relevant portions of their
+    NOTICE files. For components under licenses requiring attribution
+    (MIT, BSD, ISC, etc.), preserve the original copyright notice verbatim.>
+
+Example placeholder entries (replace with actual dependencies):
+
+    Node.js runtime dependencies — see package.json and SBOM
+    Python runtime dependencies — see pyproject.toml / requirements.txt and SBOM
+    Container base images — see Dockerfile and SBOM
+
+===============================================================================
+
+LOCAL AI MODELS
+
+This product integrates with but does not bundle third-party AI models
+(including but not limited to models distributed via Ollama). Such models
+are subject to their own licenses, which users must review and comply
+with separately.
+
+The OpenAlter Authors make no representation as to the suitability,
+quality, or licensing status of any third-party AI model accessed through
+the OpenAlter software.
+
+===============================================================================

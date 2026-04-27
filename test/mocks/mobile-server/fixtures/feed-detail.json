@@ -1,0 +1,30 @@
+{
+    "data": {
+        "id": "tw-2045309037848272993",
+        "platform": "twitter",
+        "author": { "handle": "@elonmusk", "displayName": "Elon Musk" },
+        "content": "Tesla engineering redesigned lithium refining from physics first principles",
+        "contentLang": "en",
+        "rawUrl": "https://twitter.com/elonmusk/status/2045309037848272993",
+        "createdAt": "2026-04-18T01:10:49.000Z",
+        "scrapedAt": "2026-04-18T17:56:32.971Z",
+        "l2Category": "zprava",
+        "l2Confidence": 0.9,
+        "l3Relevance": 0.4,
+        "l3Summary": "Tesla engineers reworked lithium refining process based on fundamental physics",
+        "finalStatus": "shown",
+        "feedback": null,
+        "disagreementFlag": false,
+        "hasDissentingView": false,
+        "l1Passed": true,
+        "l1Reason": null,
+        "l2Sentiment": -0.2,
+        "l3Reason": "The post mentions a specific technical achievement in the field of materials science, but lacks depth and context.",
+        "mediaJson": null,
+        "metricsLikes": 74582,
+        "metricsReposts": 9338,
+        "metricsReplies": 2736,
+        "crossValidation": null,
+        "dissentingView": null
+    }
+}

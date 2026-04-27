@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 The OpenAlter Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+id: ideas-philosophy
+display_name: Ideas & Philosophy
+icon: "💭"
+description: |
+  Philosophy, cognitive science, economics of ideas, long-form thinking
+  about how the world works. Filters out motivational content.
+persona: |
+  Intellectually curious reader interested in first-principles thinking.
+  Prefers arguments with working examples over appeals to authority.
+topics:
+  - id: philosophy
+    description: Contemporary philosophical essays, especially applied ethics and epistemology.
+    weight: 0.7
+    keywords: [ethics, epistemology, metaphysics, "thought experiment"]
+  - id: cognitive-science
+    description: How humans actually think — psychology, behavioral econ, linguistics.
+    weight: 0.7
+    keywords: [cognition, bias, heuristic, "behavioral economics", language]
+  - id: history-of-ideas
+    description: How durable ideas emerged and spread — intellectual history.
+    weight: 0.6
+    keywords: ["intellectual history", historiography, "primary source"]
+anti_preferences:
+  - pop self-help
+  - wellness marketing
+  - pseudo-profound quotes
+preferred_sources: []
+blocked_patterns:
+  - "manifest your"
+  - "high-value mindset"
+tone: serious

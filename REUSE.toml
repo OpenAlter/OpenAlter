@@ -1,0 +1,29 @@
+version = 1
+
+[[annotations]]
+path = [
+    "**/*.md",
+    "**/*.yaml",
+    "**/*.yml",
+    "**/*.json",
+    "**/*.toml",
+    "**/*.html",
+    "**/*.svg",
+    "**/*.example",
+    "**/*.bak",
+    "**/*.ndjson",
+    "**/.gitignore",
+    "**/.dockerignore",
+    "**/.npmrc",
+    "**/Dockerfile",
+    "Dockerfile",
+    "pnpm-lock.yaml",
+    "package-lock.json",
+    "ICLA.md",
+    "CCLA.md",
+    "TRADEMARK.md",
+    "NOTICE",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The OpenAlter Authors"
+SPDX-License-Identifier = "Apache-2.0"

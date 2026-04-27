@@ -1,0 +1,33 @@
+{
+    "data": [
+        {
+            "id": 686,
+            "post_id": "tw-2045840083211694534",
+            "platform": "twitter",
+            "author": { "handle": "@DudespostingWs", "displayName": "Dudes Posting Their W's" },
+            "content": "Sample quarantined post body",
+            "contentLang": "en",
+            "rawUrl": "https://twitter.com/DudespostingWs/status/2045840083211694534",
+            "postCreatedAt": "2026-04-19T12:21:00.000Z",
+            "scrapedAt": "2026-04-19T13:28:55.562Z",
+            "filterLevel": "L3",
+            "rejectionReason": "below_threshold",
+            "rejectionDetail": "Relevance: 0.00, Threshold: 0.3",
+            "l2Category": "nazor",
+            "l2Relevance": null,
+            "l3Relevance": 0,
+            "l3Summary": "Brief summary of why the post is low-signal.",
+            "valuesApplied": null,
+            "rescued": false,
+            "rescuedAt": null,
+            "createdAt": "2026-04-19T13:37:08.541Z"
+        }
+    ],
+    "pagination": { "page": 1, "per_page": 20, "total": 1, "total_pages": 1 },
+    "stats": {
+        "total": 1,
+        "by_level": { "L1": 0, "L2": 0, "L3": 1 },
+        "by_reason": { "below_threshold": 1 },
+        "rescued_count": 0
+    }
+}

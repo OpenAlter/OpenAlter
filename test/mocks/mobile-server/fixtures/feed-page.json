@@ -1,0 +1,41 @@
+{
+    "data": [
+        {
+            "id": "tw-2045309037848272993",
+            "platform": "twitter",
+            "author": { "handle": "@elonmusk", "displayName": "Elon Musk" },
+            "content": "Tesla engineering redesigned lithium refining from physics first principles",
+            "contentLang": "en",
+            "rawUrl": "https://twitter.com/elonmusk/status/2045309037848272993",
+            "createdAt": "2026-04-18T01:10:49.000Z",
+            "scrapedAt": "2026-04-18T17:56:32.971Z",
+            "l2Category": "zprava",
+            "l2Confidence": 0.9,
+            "l3Relevance": 0.4,
+            "l3Summary": "Tesla engineers reworked lithium refining process based on fundamental physics",
+            "finalStatus": "shown",
+            "feedback": null,
+            "disagreementFlag": false,
+            "hasDissentingView": false
+        },
+        {
+            "id": "tw-2045309037848272994",
+            "platform": "twitter",
+            "author": { "handle": "@ylecun", "displayName": "Yann LeCun" },
+            "content": "Self-supervised learning on video is a harder problem than on text because the data is higher-dimensional and noisier.",
+            "contentLang": "en",
+            "rawUrl": "https://twitter.com/ylecun/status/2045309037848272994",
+            "createdAt": "2026-04-18T02:22:10.000Z",
+            "scrapedAt": "2026-04-18T17:56:33.100Z",
+            "l2Category": "nazor",
+            "l2Confidence": 0.85,
+            "l3Relevance": 0.78,
+            "l3Summary": "Video SSL is harder than text SSL due to dimensionality and noise.",
+            "finalStatus": "shown",
+            "feedback": { "action": "approve", "note": null },
+            "disagreementFlag": false,
+            "hasDissentingView": true
+        }
+    ],
+    "pagination": { "page": 1, "limit": 20, "total": 2, "totalPages": 1 }
+}

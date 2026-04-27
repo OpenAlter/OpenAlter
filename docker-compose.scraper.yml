@@ -1,0 +1,68 @@
+# OpenAlter Scraper — Docker Compose
+#
+# Two service profiles:
+# - openalter-login: headful browser + VNC for manual authentication
+# - openalter-scraper: headless browser for automated scraping
+#
+# PREREQUISITE: Create networks before running:
+#   docker network create --driver bridge --internal=false openalter-login-net
+#   docker network create --driver bridge --internal=false openalter-scraper-net
+#
+# OPTIONAL: Configure tinyproxy on host for DNS filtering (see spec §11)
+
+services:
+  # ── Login container ──
+  # Operator connects via noVNC at http://127.0.0.1:5900/vnc.html
+  # to manually authenticate with Twitter.
+  openalter-login:
+    image: openalter-scraper:latest
+    command: ["scripts/run-login-server.sh"]
+    networks:
+      - openalter-login-net
+    ports:
+      - "127.0.0.1:5900:5900"
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g
+    shm_size: 1gb
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "1000:1000"
+    mem_limit: 2g
+    cpus: 1.5
+    pids_limit: 200
+    environment:
+      - DISPLAY=:1
+      # Proxy for DNS filtering (optional — requires tinyproxy on host)
+      - HTTP_PROXY=http://host.docker.internal:8888
+      - HTTPS_PROXY=http://host.docker.internal:8888
+
+  # ── Scraping container ──
+  # Headless browser, no ports exposed.
+  # Core communicates via stdin/stdout (stdin_open: true).
+  openalter-scraper:
+    image: openalter-scraper:latest
+    command: ["scripts/run-worker.sh"]
+    networks:
+      - openalter-scraper-net
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g
+    shm_size: 1gb
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "1000:1000"
+    mem_limit: 1.5g
+    cpus: 1.0
+    pids_limit: 100
+    stdin_open: true
+    environment:
+      # Proxy for DNS filtering (optional — requires tinyproxy on host)
+      - HTTP_PROXY=http://host.docker.internal:8889
+      - HTTPS_PROXY=http://host.docker.internal:8889
+
+networks:
+  openalter-login-net:
+    external: true
+  openalter-scraper-net:
+    external: true

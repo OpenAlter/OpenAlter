@@ -1,0 +1,27 @@
+# ═══════════════════════════════════════════════════════════
+# Override: use host Ollama instead of the bundled container
+# ─────────────────────────────────────────────────────────
+#
+# Activate with:   cp docker-compose.override.yml.example docker-compose.override.yml
+# Deactivate with: rm docker-compose.override.yml
+#
+# Use case: macOS users with Apple Silicon. Docker on macOS cannot see
+# the GPU, so the bundled Ollama container runs CPU-only (~30 s per
+# inference). Running Ollama natively on the host uses Metal and drops
+# that to ~1–3 s.
+#
+# Prerequisite: host Ollama must be running and reachable on
+#   http://host.docker.internal:11434
+# Install with:  brew install ollama && brew services start ollama
+# ═══════════════════════════════════════════════════════════
+
+services:
+  # Skip the bundled Ollama container — host Ollama handles inference.
+  ollama:
+    profiles: ["disabled"]
+
+  openalter:
+    # Reset depends_on so compose doesn't require the disabled ollama service.
+    depends_on: !reset []
+    environment:
+      - OLLAMA_URL=http://host.docker.internal:11434

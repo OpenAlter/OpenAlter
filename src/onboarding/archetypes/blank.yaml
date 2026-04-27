@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The OpenAlter Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+id: blank
+display_name: Start Blank
+icon: "📝"
+description: |
+  No preset topics or filters. Walk through every step with empty defaults
+  and fill in what matters to you. Takes longer but yields a profile shaped
+  entirely by you, not an archetype.
+persona: ""
+topics: []
+anti_preferences: []
+preferred_sources: []
+blocked_patterns: []
+tone: mixed

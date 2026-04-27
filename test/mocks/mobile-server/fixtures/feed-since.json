@@ -1,0 +1,22 @@
+{
+    "items": [
+        {
+            "id": "tw-2045309037848272995",
+            "platform": "twitter",
+            "author": { "handle": "@karpathy", "displayName": "Andrej Karpathy" },
+            "content": "Softmax has been good to us.",
+            "contentLang": "en",
+            "rawUrl": "https://twitter.com/karpathy/status/2045309037848272995",
+            "createdAt": "2026-04-19T08:10:00.000Z",
+            "scrapedAt": "2026-04-19T08:11:05.000Z",
+            "l2Category": "nazor",
+            "l2Confidence": 0.7,
+            "l3Relevance": 0.6,
+            "l3Summary": "Nostalgic note on softmax.",
+            "finalStatus": "shown",
+            "feedback": null,
+            "disagreementFlag": false,
+            "hasDissentingView": false
+        }
+    ]
+}

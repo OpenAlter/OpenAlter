@@ -1,0 +1,183 @@
+# ═══════════════════════════════════════════════════════════
+# OpenAlter — operator.yaml
+# ═══════════════════════════════════════════════════════════
+#
+# Configuration for your OpenAlter instance.
+# Copy this file to config/operator.yaml and customize.
+#
+#   cp operator.yaml.example config/operator.yaml
+#
+# All fields are optional unless marked [REQUIRED].
+# Default values are shown after each field description.
+# ─────────────────────────────────────────────────────────
+
+# ── Security ───────────────────────────────────────────────
+security:
+  # Network trust mode: "local_only" | "hybrid" | "paranoid"
+  # Default: "local_only"
+  network_mode: "local_only"
+  # Allowed external endpoints (only used in "hybrid" mode)
+  # allowed_endpoints:
+  #   - domain: "api.example.com"
+  #     purpose: "External API access"
+
+# ── AI Models ──────────────────────────────────────────────
+# Ollama model names. Models must be pulled first: ollama pull <model>
+models:
+  # L2 categorization model (fast). Default: "llama3.2:3b"
+  l2: "llama3.2:3b"
+  # L3 relevance scoring model (quality). Default: "llama3.1:8b"
+  l3: "llama3.1:8b"
+  # L3 validator model for cross-validation. Default: null (disabled)
+  # Set to a different model name to enable multi-model validation.
+  l3_validator: null
+  # Embedding model for dedup + RAG. Default: "nomic-embed-text"
+  embedding: "nomic-embed-text"
+
+# ── Dashboard ──────────────────────────────────────────────
+dashboard:
+  # Bind address (locked to 127.0.0.1 for security).
+  bind_address: "127.0.0.1"
+  # Dashboard port. Default: 3847
+  port: 3847
+
+# ── Storage ────────────────────────────────────────────────
+storage:
+  # Path to SQLite database file. Default: "data/openalter.db"
+  db_path: "data/openalter.db"
+
+# ── Performance ────────────────────────────────────────────
+performance:
+  # Max parallel LLM calls within one pipeline layer (1-10). Default: 1
+  llm_concurrency: 1
+  # Enable multi-model cross-validation (requires models.l3_validator). Default: false
+  cross_validation: false
+
+# ── Ollama Connection ──────────────────────────────────────
+ollama:
+  # Ollama API URL. Default: "http://127.0.0.1:11434"
+  # Docker Compose: use "http://ollama:11434" or set OLLAMA_URL env var.
+  base_url: "http://127.0.0.1:11434"
+  # Chat completion timeout in ms (1000-600000). Default: 180000 (3 min, CPU-safe).
+  # GPU users can drop to 30000. Raise for large prompts or slow hardware.
+  timeout_chat_ms: 180000
+  # Embedding timeout in ms (1000-60000). Default: 10000
+  timeout_embed_ms: 10000
+
+# ── HTTP Server ────────────────────────────────────────────
+server:
+  # API port. Default: 3000
+  port: 3000
+  # Bind address. "127.0.0.1" = local only (default). "0.0.0.0" = all interfaces.
+  host: "127.0.0.1"
+  # API authentication token (Bearer token).
+  # Leave empty to auto-generate on first start.
+  # Generate manually: openssl rand -hex 32
+  api_token: ""
+  # Allowed CORS origins. Empty = same-origin only.
+  cors_origins: []
+
+# ── Scheduler ──────────────────────────────────────────────
+scheduler:
+  # Enable automatic scraping. Default: true
+  enabled: true
+  # Interval between cycles in minutes (1-1440). Default: 30
+  interval_minutes: 30
+  # Auto-pause after N consecutive failures (1-100). Default: 3
+  max_consecutive_failures: 3
+  # Scraper adapter: "file" (testing) | "docker" (production). Default: "file"
+  adapter: "file"
+
+# ── Scraper ────────────────────────────────────────────────
+scraper:
+  file_adapter:
+    # Directory to watch for incoming NDJSON files. Default: "data/incoming"
+    incoming_dir: "data/incoming"
+    # Directory for processed files. Default: "data/processed"
+    processed_dir: "data/processed"
+    # Enable fs.watch for real-time detection. Default: false
+    watch: false
+
+  # Media downloads — fetch images/gifs/videos referenced by scraped posts and
+  # serve them locally so the dashboard shows media instead of text-only cards.
+  # Changes here require an orchestrator restart (no hot-reload).
+  media_download:
+    # none       = URLs only, no bytes downloaded
+    # feed_only  = download only for posts that reach final_status='shown' after L3 (default)
+    # all        = download for every scraped post, regardless of filter outcome
+    mode: "feed_only"
+    # Subset of: image, gif, video.
+    # WARNING: mode=all with "video" enabled is bandwidth/disk heavy.
+    # Recommended only for short-lived audit runs; regular use should keep video off.
+    types: ["image", "gif"]
+    # Abort any single file exceeding this (bytes). Default: 25 MB.
+    max_bytes_per_file: 26214400
+    # HARD disk ceiling for storage_dir. Seeded from on-disk `du` at startup,
+    # so an orchestrator restart does NOT reset the quota. Default: 10 GB.
+    max_total_bytes: 10737418240
+    # In-memory queue cap. Scrape bursts beyond this drop the newest enqueue. Default: 1000.
+    max_queue_size: 1000
+    # Max posts downloaded in parallel. Default: 4.
+    queue_concurrency: 4
+    # Max URLs within one post in parallel. 1 = serial (recommended). Default: 1.
+    per_post_concurrency: 1
+    # Retry count on network errors / 5xx. 4xx never retried. Backoffs: 5s, 15s. Default: 2.
+    retries: 2
+    # Root directory for downloaded files. Default: "data/media".
+    storage_dir: "data/media"
+
+# ── Operator Identity ─────────────────────────────────────
+# Used by L2/L3 pipeline + comment engagement. Optional.
+# See docs/values.md for category guidance and archetype prompts.
+# identity:
+#   name: "Your Name"
+#   # Free-text operator persona. Injected into L3 prompts as a
+#   # <self_description> tag to surface "who is reading this feed"
+#   # to the relevance scorer. Max 500 characters.
+#   # NOT sent to L2 categorisation. NOT sent to the comment engagement
+#   # pipeline. Flows through the same prompt-injection scrubber as values.
+#   # Typically populated by the Shell 17 onboarding wizard; safe to edit
+#   # by hand.
+#   self_description: "Security researcher focused on supply-chain attacks."
+#   values:
+#     epistemic:
+#       - "truth-seeking"
+#       - "evidence-based reasoning"
+#     deliberative:
+#       - "consider multiple perspectives"
+#     ethical_boundaries:
+#       - "no hate speech"
+#       - "no personal attacks"
+#       - "no misinformation"
+#     communication:
+#       - "analytical and measured"
+#       - "respectful disagreement"
+
+# ── Comment Engagement ─────────────────────────────────────
+# Disabled by default. Enable to allow AI-drafted comment replies.
+# engagement:
+#   enabled: false
+#   # Max comments per 24h rolling window (1-50). Default: 10
+#   max_daily: 10
+#   # Min L3 relevance to trigger engagement (0.0-1.0). Default: 0.8
+#   threshold: 0.8
+#   # Free-text communication style for LLM prompt.
+#   communication_style: ""
+
+# ── Docker Scraper ─────────────────────────────────────────
+# Only needed if scheduler.adapter = "docker".
+# docker:
+#   scraper_image: "openalter-scraper:latest"
+#   scraper_network: "scraper-net"
+#   container_name_prefix: "openalter-scraper"
+#   session_timeout_ms: 300000
+
+# ── Onboarding wizard state (Shell 17) ─────────────────────
+# Populated automatically by POST /api/v1/onboarding/apply; safe to edit
+# by hand. Setting completed_at back to null re-enables the first-run
+# wizard redirect. Setting archetype_id back to null does NOT remove
+# previously seeded filter rules — use POST /onboarding/reset?wipe_seeds=true
+# for that.
+# onboarding:
+#   completed_at: "2026-04-22T14:12:03.000Z"
+#   archetype_id: "tech-researcher"

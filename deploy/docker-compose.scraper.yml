@@ -1,0 +1,68 @@
+# OpenAlter – Scraper Sandbox Configuration
+#
+# This file defines the Docker isolation for the Zone 2 (Sandbox Space) scraper.
+# Every flag is mandatory. See docs/security/trust-boundaries.md §4 for rationale.
+#
+# IMPORTANT: Removing any security flag without documented justification
+# violates the Trust Boundary Model.
+
+services:
+  scraper:
+    image: mcr.microsoft.com/playwright:v1.41.0-jammy
+    networks:
+      - openalter-scraper-net
+
+    # --- Filesystem Isolation ---
+    read_only: true                       # Read-only root filesystem — prevents persistent malware
+    shm_size: '2gb'                       # Chromium maps rendered frames into shared memory.
+                                          # Required for SPA rendering (Twitter). Default 64MB is insufficient.
+    tmpfs:
+      - /tmp:size=512M                    # Playwright cache + temp files during rendering.
+                                          # Size-limited to prevent disk abuse.
+
+    # --- Privilege Isolation ---
+    security_opt:
+      - no-new-privileges:true            # Prevents privilege escalation via setuid/setgid binaries
+    cap_drop:
+      - ALL                               # Drop ALL Linux capabilities.
+                                          # No cap_add: SYS_ADMIN — Chrome runs with --no-sandbox.
+                                          # Docker container IS the sandbox (see trust-boundaries.md §4.2).
+    user: "1000:1000"                     # Non-root user inside the container
+
+    # --- Resource Limits ---
+    pids_limit: 100                       # Process count limit. Scraper processes one feed at a time.
+                                          # 100 PIDs covers Chromium main + renderer + utility processes.
+                                          # Exceeding this indicates an architectural bug, not insufficient limit.
+    mem_limit: 1g                         # RAM limit. Chromium + Node.js Playwright typically consume
+                                          # 400-600 MB on SPA pages. 1 GB provides headroom.
+                                          # Note: shm_size is OUTSIDE mem_limit in Docker.
+    cpus: 1.0                             # CPU limit — prevents resource starvation of Core
+
+    # --- Seccomp ---
+    # PoC: Using Docker default seccomp profile (~44 blocked dangerous syscalls).
+    # seccomp=unconfined is NEVER acceptable.
+    # Post-PoC: Replace with custom seccomp_profile.json (see trust-boundaries.md §4.3).
+    #
+    # To use custom profile (post-PoC):
+    # security_opt:
+    #   - no-new-privileges:true
+    #   - seccomp:./seccomp_profile.json
+
+networks:
+  openalter-scraper-net:
+    driver: bridge
+    # DNS-based domain whitelist.
+    # Scraper has access ONLY to domains defined in platforms.yaml:
+    #   - twitter.com
+    #   - x.com
+    #   - Configured proxy server (if any)
+    #
+    # CRITICAL: Scraper has NO network access to Core API.
+    # All Core communication goes via IPC (stdin/stdout), not network.
+    #
+    # Enforcement: iptables rules on Docker host or DNS-based filtering.
+    #
+    # Post-PoC hardening:
+    #   - Forward proxy (Squid) for granular outbound traffic control
+    #   - TLS inspection for data exfiltration detection
+    #   - Request logging at proxy level

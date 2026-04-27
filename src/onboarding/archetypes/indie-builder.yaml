@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 The OpenAlter Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+id: indie-builder
+display_name: Indie Builder
+icon: "🛠️"
+description: |
+  Solo founders and small teams shipping products. Build-in-public stories,
+  pricing experiments, concrete revenue numbers. Filters out VC-bro discourse.
+persona: |
+  Indie hacker or bootstrapped founder. Reads for tactics that generalize,
+  not for inspiration-porn or fundraising theater. Prefers concrete numbers
+  to vibes.
+topics:
+  - id: build-in-public
+    description: Real revenue, churn, and pricing writeups from operators.
+    weight: 0.8
+    keywords: [mrr, arr, "build in public", "pricing page", churn]
+  - id: product-design
+    description: UX tradeoffs, onboarding flows, feature scoping.
+    weight: 0.7
+    keywords: ["user research", prototype, onboarding, retention]
+  - id: distribution
+    description: Content marketing, SEO, launch strategy — for small teams.
+    weight: 0.6
+    keywords: [seo, newsletter, "product hunt", positioning]
+anti_preferences:
+  - vc twitter discourse
+  - fundraising announcements without substance
+  - motivational quotes
+preferred_sources: []
+blocked_patterns:
+  - "10x your revenue"
+  - "secret they don't want"
+tone: casual

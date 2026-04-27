@@ -1,0 +1,69 @@
+{
+    "name": "openalter",
+    "version": "0.4.1",
+    "type": "module",
+    "license": "Apache-2.0",
+    "homepage": "https://github.com/OpenAlter/OpenAlter",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/OpenAlter/OpenAlter.git"
+    },
+    "scripts": {
+        "start": "node dist/main.js",
+        "dev": "tsx watch src/main.ts",
+        "build": "pnpm run build:backend && pnpm --filter dashboard build",
+        "build:backend": "tsc && tsx scripts/copy-build-assets.ts",
+        "build:dashboard": "pnpm --filter dashboard build",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "setup": "echo '✅ Run: pnpm start  (config files self-seed on first run)'",
+        "setup:docker": "(docker network inspect openalter-login-net >/dev/null 2>&1 || docker network create --driver bridge --internal=false openalter-login-net) && (docker network inspect openalter-scraper-net >/dev/null 2>&1 || docker network create --driver bridge --internal=false openalter-scraper-net) && echo '✅ Networks ready. Run: MASTER_KEY=<hex> pnpm run docker:start'",
+        "docker:start": "docker compose up -d --build",
+        "docker:stop": "docker compose down",
+        "docker:logs": "docker compose logs -f openalter",
+        "docker:build": "docker compose --profile build-only build",
+        "build:scraper": "cd scraper && npm run build && docker build -t openalter-scraper:latest .",
+        "prepare": "bash scripts/setup-hooks.sh 2>/dev/null || true",
+        "integrity:generate": "tsx tools/generate-integrity.ts",
+        "integrity:check": "tsx tools/check-integrity.ts",
+        "pair-device": "tsx scripts/pair_device.ts",
+        "mock:mobile": "tsx test/mocks/mobile-server/index.ts"
+    },
+    "pnpm": {
+        "onlyBuiltDependencies": [
+            "better-sqlite3",
+            "playwright"
+        ]
+    },
+    "dependencies": {
+        "bcrypt": "^6.0.0",
+        "better-sqlite3": "^12.6.2",
+        "cors": "^2.8.6",
+        "express": "^5.2.1",
+        "express-rate-limit": "^7.5.1",
+        "franc-min": "^6.2.0",
+        "helmet": "^8.1.0",
+        "lru-cache": "^11.3.5",
+        "playwright": "^1.59.1",
+        "qrcode-terminal": "^0.12.0",
+        "rate-limiter-flexible": "^11.0.1",
+        "uuid": "^13.0.0",
+        "yaml": "^2.8.2",
+        "zod": "^3.25.76"
+    },
+    "devDependencies": {
+        "@types/bcrypt": "^6.0.0",
+        "@types/better-sqlite3": "^7.6.13",
+        "@types/cors": "^2.8.19",
+        "@types/express": "^5.0.6",
+        "@types/express-serve-static-core": "^5.1.1",
+        "@types/node": "^20.19.33",
+        "@types/qrcode-terminal": "^0.12.2",
+        "@types/supertest": "^7.2.0",
+        "@types/uuid": "^10.0.0",
+        "supertest": "^7.2.2",
+        "tsx": "^4.21.0",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.0"
+    }
+}

@@ -1,0 +1,5 @@
+{"id":"mix_001","platform":"twitter","author":{"handle":"valid_user1","displayName":"Valid User 1"},"content":{"text":"This is a valid post for testing mixed input.","lang":"en"},"timestamps":{"created":"2026-02-28T10:00:00.000Z","scraped":"2026-02-28T10:05:00.000Z"},"raw_url":"https://x.com/valid_user1/status/mix001"}
+not valid json at all
+{"id":"mix_002","platform":"twitter","author":{"handle":"valid_user2","displayName":"Valid User 2"},"content":{"text":"Another valid post in the mixed fixture.","lang":"en"},"timestamps":{"created":"2026-02-28T09:00:00.000Z","scraped":"2026-02-28T09:05:00.000Z"},"raw_url":"https://x.com/valid_user2/status/mix002"}
+{"missing_required_field": true}
+{"id":"mix_003","platform":"twitter","author":{"handle":"valid_user3","displayName":"Valid User 3"},"content":{"text":"Third valid post in the mixed fixture.","lang":"en"},"timestamps":{"created":"2026-02-28T08:00:00.000Z","scraped":"2026-02-28T08:05:00.000Z"},"raw_url":"https://x.com/valid_user3/status/mix003"}
