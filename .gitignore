@@ -11,6 +11,9 @@ config/filters.yaml
 config/credentials.enc
 config/credentials.enc.*
 
+# Master key for Docker-mode MASTER_KEY env var (QuickStart Option B)
+.master-key
+
 # Rolling config history backups
 config/history/*.bak
 

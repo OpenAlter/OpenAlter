@@ -99,15 +99,25 @@ pnpm install               # Installs root + dashboard (pnpm workspace)
 pnpm run setup:docker      # Creates the two Docker networks
 pnpm run build             # Compile before Docker build
 pnpm run build:scraper     # Build the scraper image (openalter-scraper:latest)
-MASTER_KEY=$(openssl rand -hex 32) pnpm run docker:start
+
+# First run (fresh install) — generate the master key once and persist it:
+openssl rand -hex 32 > .master-key
+chmod 600 .master-key
+export MASTER_KEY="$(cat .master-key)"
+pnpm run docker:start
+
+# Subsequent starts (same machine) — re-export from the saved file:
+#   export MASTER_KEY="$(cat .master-key)"
+#   pnpm run docker:start
+
 # Open http://localhost:3847 — the onboarding wizard guides setup
 ```
 
-> ⚠ **Set `MASTER_KEY` before first start.** Without it, compose falls back to
-> `changeme`, and every Twitter session cookie is encrypted with a key
-> derivable from a public string. Store your `MASTER_KEY` in a password
-> manager — if you lose it, `credentials.enc` cannot be decrypted and you
-> will need to re-pair Twitter.
+> ⚠ **Back up `.master-key` to a password manager.** It is the only thing
+> standing between you and `credentials.enc` — lose it and every Twitter
+> session must be re-paired. Re-running `openssl rand -hex 32` generates
+> a *different* key each time, which will fail to decrypt the existing
+> store. The file is gitignored; do not commit it.
 
 Docker Compose automatically connects OpenAlter to the Ollama
 container — no need to change `ollama.base_url` in your config.
@@ -154,8 +164,9 @@ a key derived from a master password.
 
 - **Local (Option A):** macOS Keychain / Linux Secret Service prompts
   once on first start and stores the password for future boots.
-- **Docker (Option B):** set `MASTER_KEY=<random-hex>` in the environment
-  (`openssl rand -hex 32`).
+- **Docker (Option B):** generate once into `.master-key` (gitignored),
+  then export `MASTER_KEY="$(cat .master-key)"` on every start. See
+  the QuickStart above for the full sequence.
 
 **Store it in a password manager.** Losing the master key means
 re-pairing Twitter — it cannot be recovered from a `credentials.enc`
@@ -169,7 +180,7 @@ backup alone.
 | `models.l2` | `llama3.2:3b` | Ollama model for content categorization |
 | `models.l3` | `llama3.1:8b` | Ollama model for relevance scoring |
 | `models.embedding` | `nomic-embed-text` | Embedding model for dedup + RAG |
-| `scheduler.adapter` | `file` | `file` = test data, `docker` = live Twitter |
+| `scheduler.adapter` | `docker` | `docker` = live Twitter, `file` = local test data |
 | `scheduler.interval_minutes` | `30` | Scraping interval in minutes |
 | `ollama.base_url` | `http://127.0.0.1:11434` | Ollama API URL |
 
@@ -181,15 +192,14 @@ Live scraping requires a Twitter session cookie. To authenticate:
 
 0. Create the two Docker networks if you haven't run `pnpm run setup:docker`
    (see [Requirements](#requirements))
-1. Set `scheduler.adapter: "docker"` in `config/operator.yaml`
-2. Ensure Docker is running and the scraper image exists (`openalter-scraper:latest`)
-3. Open the Dashboard → Credentials page
-4. Click **Re-authenticate Twitter** — a Docker container with a headful
-   browser launches and publishes noVNC on `127.0.0.1:5900` by default
-   (override with `OPENALTER_NOVNC_PORT` if 5900 is occupied — see
+1. Ensure Docker is running and the scraper image exists (`openalter-scraper:latest`)
+2. Open the Dashboard → Credentials page
+3. Click **Re-authenticate Twitter** — a Docker container with a headful
+   browser launches and publishes noVNC on `127.0.0.1:15900` by default
+   (override with `OPENALTER_NOVNC_PORT` if 15900 is occupied — see
    Troubleshooting below)
-5. Log in to Twitter in the browser window
-6. The session cookie is captured, encrypted, and stored locally
+4. Log in to Twitter in the browser window
+5. The session cookie is captured, encrypted, and stored locally
 
 Twitter sessions typically last days to weeks. Re-authenticate when
 the Dashboard shows "Twitter: expired" in the Credentials section.
@@ -313,15 +323,13 @@ On macOS/Linux the first boot prompts for a master-key password on
 stdin (stored in Keychain / Secret Service for future boots). It's
 waiting for your input, not hanging. Subsequent starts are silent.
 
-**Port 5900 already in use during reauth**
-The login container publishes noVNC on `127.0.0.1:5900` by default.
-On macOS this conflicts with the built-in Screen Sharing service —
-either disable it in *System Settings → General → Sharing*, or pick
-a different host port:
+**noVNC port already in use during reauth**
+The login container publishes noVNC on `127.0.0.1:15900` by default.
+Override the host port if 15900 is occupied:
 
-    OPENALTER_NOVNC_PORT=5901 pnpm run docker:start
+    OPENALTER_NOVNC_PORT=16900 pnpm run docker:start
 
-Use `lsof -i :5900` to identify any other VNC server holding the port.
+Use `lsof -i :15900` to identify which process holds the port.
 
 ## Development
 

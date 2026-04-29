@@ -50,7 +50,7 @@ export interface ReauthFlowOptions {
     dockerImage?: string;
     /** Docker network for the login container. Default: env OPENALTER_LOGIN_NETWORK or 'openalter-login-net' */
     dockerNetwork?: string;
-    /** Host port to publish noVNC on (bound to 127.0.0.1). Default: 5900 */
+    /** Host port to publish noVNC on (bound to 127.0.0.1). Default: 15900 */
     noVncPort?: number;
     /** Called once the container emits {"type":"ready"} — i.e. websockify is
      *  listening and the headful browser is at the Twitter login page. The
@@ -106,7 +106,7 @@ export async function startReauthFlow(
     const defaultNoVncPort =
         Number.isInteger(parsedNoVncPort) && parsedNoVncPort >= 1 && parsedNoVncPort <= 65535
             ? parsedNoVncPort
-            : 5900;
+            : 15900;
 
     const {
         credentialManager,

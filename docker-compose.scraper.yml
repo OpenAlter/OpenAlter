@@ -12,7 +12,7 @@
 
 services:
   # ── Login container ──
-  # Operator connects via noVNC at http://127.0.0.1:5900/vnc.html
+  # Operator connects via noVNC at http://127.0.0.1:15900/vnc.html
   # to manually authenticate with Twitter.
   openalter-login:
     image: openalter-scraper:latest
@@ -20,7 +20,7 @@ services:
     networks:
       - openalter-login-net
     ports:
-      - "127.0.0.1:5900:5900"
+      - "127.0.0.1:15900:5900"
     read_only: true
     tmpfs:
       - /tmp:size=1g

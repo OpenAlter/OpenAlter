@@ -121,7 +121,7 @@ export function credentialsRouter(
             const noVncPort =
                 Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535
                     ? parsedPort
-                    : 5900;
+                    : 15900;
 
             void startReauthFn({
                 credentialManager: deps.credentialManager,

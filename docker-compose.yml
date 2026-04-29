@@ -55,7 +55,7 @@ services:
       - OLLAMA_URL=http://ollama:11434
       - MASTER_KEY=${MASTER_KEY:-changeme}   # Set via: MASTER_KEY=yourpass docker compose up
       - HOST=0.0.0.0                         # Bind to all interfaces for Docker port forwarding
-      - OPENALTER_NOVNC_PORT=${OPENALTER_NOVNC_PORT:-5900}  # Override if 5900 conflicts (macOS Screen Sharing)
+      - OPENALTER_NOVNC_PORT=${OPENALTER_NOVNC_PORT:-15900}  # Override if 15900 conflicts
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/health"]

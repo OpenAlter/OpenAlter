@@ -85,8 +85,8 @@ scheduler:
   interval_minutes: 30
   # Auto-pause after N consecutive failures (1-100). Default: 3
   max_consecutive_failures: 3
-  # Scraper adapter: "file" (testing) | "docker" (production). Default: "file"
-  adapter: "file"
+  # Scraper adapter: "file" (testing) | "docker" (production). Default: "docker"
+  adapter: "docker"
 
 # ── Scraper ────────────────────────────────────────────────
 scraper:
