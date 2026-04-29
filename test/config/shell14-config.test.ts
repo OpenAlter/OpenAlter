@@ -105,9 +105,9 @@ describe("Shell 14 — SchedulerConfig adapter enum", () => {
         expect(result.success).toBe(true);
     });
 
-    it("Test #5c: adapter default remains 'file'", () => {
+    it("Test #5c: adapter default is 'docker'", () => {
         const result = SchedulerConfigSchema.parse({});
-        expect(result.adapter).toBe("file");
+        expect(result.adapter).toBe("docker");
     });
 
     it("Test #5d: adapter 'unknown_value' rejected", () => {

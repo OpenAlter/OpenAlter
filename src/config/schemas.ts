@@ -111,7 +111,7 @@ export const SchedulerConfigSchema = z.object({
     max_consecutive_failures: z.number().int().min(1).max(100).default(3),
     /** Which scraper adapter to use.
      *  Used by: Shell 3 Module 1 (Scraper Adapter factory) */
-    adapter: z.enum(["file", "stdin", "docker"]).default("file"),
+    adapter: z.enum(["file", "stdin", "docker"]).default("docker"),
 }).default({});
 
 // --- Scraper section (Shell 3 Module 1: Scraper Adapter) ---

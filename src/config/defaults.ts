@@ -43,7 +43,7 @@ export const DEFAULT_OPERATOR_CONFIG: OperatorConfig = {
         enabled: true,
         interval_minutes: 30,
         max_consecutive_failures: 3,
-        adapter: "file",
+        adapter: "docker",
     },
     scraper: {
         file_adapter: {

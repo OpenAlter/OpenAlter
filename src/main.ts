@@ -829,7 +829,8 @@ export async function startApp(
         const orphans = await listContainersByImage("openalter-scraper:latest");
         if (orphans.length > 0) {
             console.log(`[main] Reaping ${orphans.length} orphan scraper container(s)`);
-            await Promise.all(orphans.map(removeContainer));
+            // allSettled so one failed remove doesn't skip the rest of the batch.
+            await Promise.allSettled(orphans.map(removeContainer));
         }
     }
 
@@ -876,7 +877,7 @@ export async function startApp(
             const ours = await listContainersByImage("openalter-scraper:latest");
             if (ours.length > 0) {
                 console.log(`[main] Removing ${ours.length} scraper container(s)`);
-                await Promise.all(ours.map(removeContainer));
+                await Promise.allSettled(ours.map(removeContainer));
             }
         } catch (err) {
             console.warn("[main] Scraper container cleanup on shutdown failed:", err);

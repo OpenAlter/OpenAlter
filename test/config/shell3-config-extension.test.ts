@@ -95,7 +95,7 @@ describe("OperatorConfig — scheduler section", () => {
         expect(result.scheduler.enabled).toBe(true);
         expect(result.scheduler.interval_minutes).toBe(30);
         expect(result.scheduler.max_consecutive_failures).toBe(3);
-        expect(result.scheduler.adapter).toBe("file");
+        expect(result.scheduler.adapter).toBe("docker");
     });
 
     it("Test #6: custom scheduler interval", () => {
@@ -315,7 +315,7 @@ describe("ConfigManager integration — Shell 3 fields", () => {
         expect(op.scheduler.enabled).toBe(true);
         expect(op.scheduler.interval_minutes).toBe(30);
         expect(op.scheduler.max_consecutive_failures).toBe(3);
-        expect(op.scheduler.adapter).toBe("file");
+        expect(op.scheduler.adapter).toBe("docker");
     });
 
     it("Test #22: ConfigManager — scraper defaults", () => {

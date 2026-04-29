@@ -60,6 +60,19 @@ describe("ensureConfigScaffold", () => {
         expect(operator.onboarding.completed_at).toBeNull();
     });
 
+    it("scaffolded operator.yaml uses 'docker' as the scheduler adapter", async () => {
+        await fs.mkdir(configDir, { recursive: true });
+        await ensureConfigScaffold(configDir);
+
+        const operator = yamlParse(
+            await fs.readFile(path.join(configDir, "operator.yaml"), "utf-8"),
+        );
+
+        // Public docker-compose flow is the only supported install path for v0.4.1;
+        // a regression to "file" would silently no-op for every fresh public install.
+        expect(operator.scheduler.adapter).toBe("docker");
+    });
+
     it("leaves an existing operator.yaml untouched and only creates the missing two", async () => {
         await fs.mkdir(configDir, { recursive: true });
         const operatorPath = path.join(configDir, "operator.yaml");

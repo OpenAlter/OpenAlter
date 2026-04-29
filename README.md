@@ -310,6 +310,16 @@ Or via API: `POST /api/v1/credentials/twitter/reauth`.
 **Missing operator.yaml**
 Run `pnpm run setup` to create it from the template.
 
+**Scraper not running after install / no tweets ingesting**
+If you installed from a public-prep build before this commit landed, your
+`config/operator.yaml` may contain `scheduler.adapter: file` (the old default,
+a no-op for the docker install path). Either:
+
+- Edit the file: change `adapter: file` to `adapter: docker` and restart, OR
+- Delete `config/operator.yaml` and restart — it regenerates with `adapter: docker`.
+
+Confirm with: `grep adapter config/operator.yaml` should print `adapter: docker`.
+
 **`Error response from daemon: network openalter-login-net not found`**
 The two Docker networks weren't created. Run `pnpm run setup:docker`,
 or manually:
