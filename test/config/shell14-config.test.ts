@@ -45,7 +45,7 @@ describe("Shell 14 — DockerConfigSchema", () => {
     it("Test #2: empty object uses all defaults", () => {
         const defaults = DockerConfigSchema.parse({});
         expect(defaults.scraper_image).toBe("openalter-scraper:latest");
-        expect(defaults.scraper_network).toBe("scraper-net");
+        expect(defaults.scraper_network).toBe("openalter-scraper-net");
         expect(defaults.container_name_prefix).toBe("openalter-scraper");
         expect(defaults.session_timeout_ms).toBe(300000);
     });
@@ -132,14 +132,14 @@ describe("Shell 14 — OperatorConfig docker integration", () => {
         expect(result.docker.scraper_image).toBe("openalter-scraper:latest");
         expect(result.docker.session_timeout_ms).toBe(120000);
         // Partial fields get defaults
-        expect(result.docker.scraper_network).toBe("scraper-net");
+        expect(result.docker.scraper_network).toBe("openalter-scraper-net");
         expect(result.docker.container_name_prefix).toBe("openalter-scraper");
     });
 
     it("Test #6b: OperatorConfig without docker section uses defaults", () => {
         const result = OperatorConfigSchema.parse(MINIMAL_OPERATOR);
         expect(result.docker.scraper_image).toBe("openalter-scraper:latest");
-        expect(result.docker.scraper_network).toBe("scraper-net");
+        expect(result.docker.scraper_network).toBe("openalter-scraper-net");
         expect(result.docker.container_name_prefix).toBe("openalter-scraper");
         expect(result.docker.session_timeout_ms).toBe(300000);
     });

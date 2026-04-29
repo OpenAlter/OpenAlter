@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated_at": "2026-04-29T19:14:50.330Z",
+  "generated_at": "2026-04-29T19:53:21.651Z",
   "generator": "shell-integrity-gen v1.0",
   "entries": {
     "source": {
@@ -9,8 +9,8 @@
         "size": 3395
       },
       "src/config/defaults.ts": {
-        "sha256": "586e6952bc46a2b122beba2c73b8d610aface705644961e8be28bcbff94019e8",
-        "size": 3891
+        "sha256": "aabb9d109432d3fe7afeb066e989631aee92cc88aa2750d6bb542f96c3e60313",
+        "size": 3901
       },
       "src/config/errors.ts": {
         "sha256": "245559dbf7fc24022d3fdd4097ccbd2fb3c34b291a471420290886022beb319f",
@@ -29,8 +29,8 @@
         "size": 1718
       },
       "src/config/schemas.ts": {
-        "sha256": "3dc1711e5f8cd857185d23ed56587bb621c812a4e0f748f35486945ba9533e59",
-        "size": 20528
+        "sha256": "ef3df0c931a074f1fea9f205f6b81773ae60d25ff5a2cb753ea7e97eead6fe85",
+        "size": 20538
       },
       "src/core/audit.ts": {
         "sha256": "dd68c26b71381cc6a307b613dd9df16c393710b2caa288fa4b342600fd465bb7",
@@ -531,8 +531,8 @@
         "size": 2616
       },
       "dist/config/defaults.js": {
-        "sha256": "98feec0e713af7be2068bfaa1e221894db7ee75baf776e8b74bfdd947b4ec381",
-        "size": 3791
+        "sha256": "69e4c006db13c2760d3525ff4be4bb8a9b0ac21a54d72edf54a0f85be69ad022",
+        "size": 3801
       },
       "dist/config/errors.js": {
         "sha256": "7f550a15f4f06bb7e0dbbf3e7f9437b119ef9a976bc94b57cedf563ab52d8575",
@@ -551,8 +551,8 @@
         "size": 1681
       },
       "dist/config/schemas.js": {
-        "sha256": "80620aff6ef2629c8aa4982b6254e2846f6a17a5e742e8983ee9c5655e432595",
-        "size": 18607
+        "sha256": "312c7a2c7a2e90466fb2a0ab2801a13764ef7c4e2254a8ea16ae343d471dc694",
+        "size": 18617
       },
       "dist/core/audit.js": {
         "sha256": "e3fdc25a8cc5441980bd6f071e532b89fa01315c5bb19891279275cec5c83668",

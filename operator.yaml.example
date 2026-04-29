@@ -168,7 +168,7 @@ scraper:
 # Only needed if scheduler.adapter = "docker".
 # docker:
 #   scraper_image: "openalter-scraper:latest"
-#   scraper_network: "scraper-net"
+#   scraper_network: "openalter-scraper-net"
 #   container_name_prefix: "openalter-scraper"
 #   session_timeout_ms: 300000
 

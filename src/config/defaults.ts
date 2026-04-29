@@ -83,7 +83,7 @@ export const DEFAULT_OPERATOR_CONFIG: OperatorConfig = {
     // Shell 14 extensions (Docker Scraper Adapter)
     docker: {
         scraper_image: "openalter-scraper:latest",
-        scraper_network: "scraper-net",
+        scraper_network: "openalter-scraper-net",
         container_name_prefix: "openalter-scraper",
         session_timeout_ms: 300000,
     },

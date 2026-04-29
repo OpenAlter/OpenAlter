@@ -73,6 +73,19 @@ describe("ensureConfigScaffold", () => {
         expect(operator.scheduler.adapter).toBe("docker");
     });
 
+    it("scaffolded operator.yaml docker.scraper_network matches the network setup:docker creates", async () => {
+        await fs.mkdir(configDir, { recursive: true });
+        await ensureConfigScaffold(configDir);
+
+        const operator = yamlParse(
+            await fs.readFile(path.join(configDir, "operator.yaml"), "utf-8"),
+        );
+
+        // setup:docker creates "openalter-scraper-net"; any other value here causes
+        // every spawned scraper container to exit 125 (no such network).
+        expect(operator.docker.scraper_network).toBe("openalter-scraper-net");
+    });
+
     it("leaves an existing operator.yaml untouched and only creates the missing two", async () => {
         await fs.mkdir(configDir, { recursive: true });
         const operatorPath = path.join(configDir, "operator.yaml");

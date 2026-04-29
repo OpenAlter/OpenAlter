@@ -189,7 +189,7 @@ export const DockerConfigSchema = z.object({
     /** Docker image for scraper container. */
     scraper_image: z.string().default('openalter-scraper:latest'),
     /** Docker network for scraping sessions. */
-    scraper_network: z.string().default('scraper-net'),
+    scraper_network: z.string().default('openalter-scraper-net'),
     /** Container name prefix (timestamp appended at runtime). */
     container_name_prefix: z.string().default('openalter-scraper'),
     /** Max session duration in ms. Min 30s, max 1h. */
