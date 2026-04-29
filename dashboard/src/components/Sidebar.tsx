@@ -10,8 +10,8 @@ import { useOutboundBadge } from '../hooks/useOutbound';
 const navItems = [
     { to: '/feed', label: 'Feed', icon: Newspaper },
     { to: '/quarantine', label: 'Quarantine', icon: ShieldAlert, badge: 'quarantine' as const },
-    { to: '/outbound', label: 'Odpovědi', icon: MessageSquare, badge: 'outbound' as const },
-    { to: '/sources', label: 'Zdroje', icon: Users },
+    { to: '/outbound', label: 'Outbound', icon: MessageSquare, badge: 'outbound' as const },
+    { to: '/sources', label: 'Sources', icon: Users },
     { to: '/mobile', label: 'Mobile', icon: Smartphone },
     { to: '/system', label: 'System', icon: Activity },
     { to: '/filters', label: 'Filters', icon: Filter },

@@ -46,7 +46,7 @@ export default function OutboundPage() {
             const hash = await computeHash(currentText);
             await approve(entry.id, hash);
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Chyba při odesílání');
+            setActionError(err instanceof Error ? err.message : 'Error sending');
         } finally {
             setActionLoading(null);
         }
@@ -58,11 +58,11 @@ export default function OutboundPage() {
         try {
             const result = await edit(id, editText);
             if (result.boundary_blocked) {
-                setActionError('Text byl zablokován z důvodu porušení hranic.');
+                setActionError('Text was blocked due to a boundary violation.');
             }
             setEditingId(null);
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Chyba při úpravě');
+            setActionError(err instanceof Error ? err.message : 'Error editing');
         } finally {
             setActionLoading(null);
         }
@@ -74,19 +74,19 @@ export default function OutboundPage() {
         try {
             await discard(id);
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Chyba');
+            setActionError(err instanceof Error ? err.message : 'Error');
         } finally {
             setActionLoading(null);
         }
     };
 
     const handleKillSwitch = async () => {
-        if (!window.confirm('Opravdu zastavit všechny odpovědi? Tato akce zahodí všechny čekající návrhy.')) return;
+        if (!window.confirm('Are you sure you want to stop everything? All pending drafts will be discarded.')) return;
         setActionError(null);
         try {
             await killSwitch();
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Chyba');
+            setActionError(err instanceof Error ? err.message : 'Error');
         }
     };
 
@@ -98,11 +98,11 @@ export default function OutboundPage() {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-100">Navržené odpovědi</h1>
+                    <h1 className="text-2xl font-bold text-gray-100">Reply drafts</h1>
                     <p className="text-sm text-gray-400 mt-1">
-                        Dnes: {status?.daily_count ?? 0}/{status?.daily_limit ?? 0}
+                        Today: {status?.daily_count ?? 0}/{status?.daily_limit ?? 0}
                         {status?.kill_switch_active && (
-                            <span className="ml-2 text-red-400 font-semibold">⛔ ZASTAVENO</span>
+                            <span className="ml-2 text-red-400 font-semibold">⛔ STOPPED</span>
                         )}
                     </p>
                 </div>
@@ -111,7 +111,7 @@ export default function OutboundPage() {
                     disabled={status?.kill_switch_active}
                     className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-700 disabled:text-gray-500 text-white text-sm font-medium rounded-lg transition"
                 >
-                    ⛔ Zastavit vše
+                    ⛔ Stop all
                 </button>
             </div>
 
@@ -125,8 +125,8 @@ export default function OutboundPage() {
             {pending.length === 0 && (
                 <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-8 text-center">
                     <p className="text-gray-400">
-                        Žádné navržené odpovědi. Pipeline generuje návrhy automaticky
-                        pro posty s vysokou relevancí, pokud je engagement zapnutý.
+                        No reply drafts. The pipeline generates them automatically
+                        for high-relevance posts when engagement is enabled.
                     </p>
                 </div>
             )}
@@ -172,7 +172,7 @@ export default function OutboundPage() {
 
                             {/* Proposed text */}
                             <div className="border-t border-gray-700 pt-3">
-                                <p className="text-xs text-gray-500 mb-1">Navržený text:</p>
+                                <p className="text-xs text-gray-500 mb-1">Draft text:</p>
                                 {isEditing ? (
                                     <div className="space-y-2">
                                         <textarea
@@ -189,13 +189,13 @@ export default function OutboundPage() {
                                                 disabled={isLoading || editText.length === 0}
                                                 className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 text-white text-xs rounded-lg transition"
                                             >
-                                                Uložit
+                                                Save
                                             </button>
                                             <button
                                                 onClick={() => setEditingId(null)}
                                                 className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs rounded-lg transition"
                                             >
-                                                Zrušit
+                                                Cancel
                                             </button>
                                         </div>
                                     </div>
@@ -226,28 +226,28 @@ export default function OutboundPage() {
                                         disabled={isLoading || status?.kill_switch_active || filter?.boundaryResult === 'block'}
                                         className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-700 disabled:text-gray-500 text-white text-sm font-medium rounded-lg transition"
                                     >
-                                        {isLoading ? '...' : '✅ Odeslat'}
+                                        {isLoading ? '...' : '✅ Send'}
                                     </button>
                                     <button
                                         onClick={() => { setEditingId(entry.id); setEditText(currentText); }}
                                         disabled={isLoading}
                                         className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 text-sm rounded-lg transition"
                                     >
-                                        ✏️ Upravit
+                                        ✏️ Edit
                                     </button>
                                     <button
                                         onClick={() => handleDiscard(entry.id)}
                                         disabled={isLoading}
                                         className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-gray-400 text-sm rounded-lg transition"
                                     >
-                                        🗑️ Zahodit
+                                        🗑️ Discard
                                     </button>
                                 </div>
                             )}
 
                             {/* Error message for failed entries */}
                             {entry.error_message && (
-                                <p className="text-xs text-red-400 mt-1">Chyba: {entry.error_message}</p>
+                                <p className="text-xs text-red-400 mt-1">Error: {entry.error_message}</p>
                             )}
                         </div>
                     );

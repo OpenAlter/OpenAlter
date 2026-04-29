@@ -51,7 +51,7 @@ export default function QuarantinePage() {
                         }`}
                 >
                     <ShieldOff className="w-4 h-4" />
-                    K posouzení
+                    Review
                     {tab === 'review' && total > 0 && <span className="text-xs text-gray-400 ml-1">({total})</span>}
                 </button>
                 <button
@@ -60,7 +60,7 @@ export default function QuarantinePage() {
                         }`}
                 >
                     <Filter className="w-4 h-4" />
-                    Technický
+                    Technical
                     {tab === 'technical' && total > 0 && <span className="text-xs text-gray-400 ml-1">({total})</span>}
                 </button>
             </div>

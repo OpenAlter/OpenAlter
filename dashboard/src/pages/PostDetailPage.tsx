@@ -98,7 +98,7 @@ export default function PostDetailPage() {
                     {post.l3Reason && <p className="text-sm text-gray-500 mt-1">{post.l3Reason}</p>}
                 </div>
 
-                {/* Shell 9: Cross-validation Section */}
+                {/* Cross-validation */}
                 {post.crossValidation && (
                     <div className="border-t border-gray-100 pt-4 mb-4">
                         <h3 className="text-sm font-semibold text-gray-600 mb-2 flex items-center gap-1.5">
@@ -131,11 +131,11 @@ export default function PostDetailPage() {
                     </div>
                 )}
 
-                {/* Shell 9: Dissenting View / Kritická kontrola */}
+                {/* Dissenting view */}
                 {post.dissentingView && post.dissentingView.applicableCount > 0 && (
                     <div className="border-t border-gray-100 pt-4 mb-4">
                         <h3 className="text-sm font-semibold text-gray-600 mb-2 flex items-center gap-1.5">
-                            💬 Kritická kontrola
+                            💬 Dissenting view
                             <span className="text-xs font-normal text-gray-400">
                                 ({post.dissentingView.applicableCount} of 7 checks applicable)
                             </span>

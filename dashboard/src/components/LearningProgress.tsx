@@ -66,13 +66,13 @@ export default function LearningProgress() {
             {/* Header */}
             <div className="flex items-center gap-2 mb-3">
                 <Brain className="w-4 h-4 text-purple-600" />
-                <h3 className="text-sm font-semibold text-gray-900">Učení preferencí</h3>
+                <h3 className="text-sm font-semibold text-gray-900">Preference learning</h3>
             </div>
 
             {/* Progress bar */}
             <div className="mb-3">
                 <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                    <span>{stats.total} / {MINIMUM_FEEDBACK} hodnocení</span>
+                    <span>{stats.total} / {MINIMUM_FEEDBACK} ratings</span>
                     <span>{Math.round(progress * 100)}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
@@ -85,7 +85,7 @@ export default function LearningProgress() {
                 </div>
                 {remaining > 0 && (
                     <p className="text-xs text-gray-400 mt-1">
-                        Ohodnoťte ještě {remaining} postů pro lepší doporučení
+                        Rate {remaining} more posts for better recommendations
                     </p>
                 )}
             </div>
@@ -95,7 +95,7 @@ export default function LearningProgress() {
                 <div className="flex items-center gap-2 mb-2">
                     <TrendingUp className="w-3.5 h-3.5 text-blue-500" />
                     <span className="text-xs text-gray-600">
-                        Spolehlivost: <strong>{Math.round(profile.confidence * 100)}%</strong>
+                        Confidence: <strong>{Math.round(profile.confidence * 100)}%</strong>
                     </span>
                 </div>
             )}
