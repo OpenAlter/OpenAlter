@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated_at": "2026-04-29T16:57:57.134Z",
+  "generated_at": "2026-04-29T17:03:07.747Z",
   "generator": "shell-integrity-gen v1.0",
   "entries": {
     "source": {
@@ -35,6 +35,10 @@
       "src/core/audit.ts": {
         "sha256": "dd68c26b71381cc6a307b613dd9df16c393710b2caa288fa4b342600fd465bb7",
         "size": 7655
+      },
+      "src/core/docker_cli.ts": {
+        "sha256": "4f2ad91265237da775b5319a8d8e9d702b9a5226d12a82e830804ffb8d2befad",
+        "size": 2225
       },
       "src/core/guardian_patch.ts": {
         "sha256": "0cf1da38ef50859364247e38c1384f179375ed7cfcf3d003d77713bb8da35191",
@@ -145,8 +149,8 @@
         "size": 17326
       },
       "src/main.ts": {
-        "sha256": "035ec776b05fc8104b7f15303fea0b1171eb8d0c3eedf9a37d529dd887545d28",
-        "size": 39891
+        "sha256": "c004e009b4b6dc18fd88049e37fa70ce768134db55ffc8affab081013352f2f5",
+        "size": 41353
       },
       "src/media/downloader.ts": {
         "sha256": "8390657b451405ed0e0c93dc036910244a8a82cffd72f89afeed04093406eb59",
@@ -554,6 +558,10 @@
         "sha256": "e3fdc25a8cc5441980bd6f071e532b89fa01315c5bb19891279275cec5c83668",
         "size": 4033
       },
+      "dist/core/docker_cli.js": {
+        "sha256": "b864410f929cb3cdd00a97b864f06f0e4acf3d0ee8583728945e5c3d2f79246b",
+        "size": 2075
+      },
       "dist/core/guardian_patch.js": {
         "sha256": "5530122ba13381911a3b8cadd7ee625518f88ea69395e9b88f5ebef5ba1598af",
         "size": 9404
@@ -663,8 +671,8 @@
         "size": 14900
       },
       "dist/main.js": {
-        "sha256": "c03d612452933e532d1facb1084fd3be32d315b98dae09155b37adfd6a9de674",
-        "size": 36553
+        "sha256": "c24c680e04b34914faf9835031d9b73ceecce26eb8c002b126a9d15e06fadf6c",
+        "size": 38021
       },
       "dist/media/downloader.js": {
         "sha256": "c9683b39bef2a5976ad12404cc8951e3dcc665a0cf7d0a2dec4c99e6bdd9b463",

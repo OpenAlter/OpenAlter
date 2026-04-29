@@ -48,6 +48,7 @@ import { createQueueManager, NoActiveSessionError } from "./engagement/queue_man
 import type { IpcWriteResultMessage } from "./schemas/ipc_messages.js";
 import type { IpcPostCommentCommand } from "./engagement/ipc_commands.js";
 import { runIntegrityChecks } from "./core/integrity.js";
+import { listContainersByImage, removeContainer } from "./core/docker_cli.js";
 import { checkPanicFile, acknowledgePanicFile, runGuardianCrossVerification } from "./core/guardian_verify.js";
 import { setCachedIntegrityReport } from "./server/routes/integrity.js";
 import { ValuesEngine } from "./values/engine.js";
@@ -818,6 +819,20 @@ export async function startApp(
         );
     }
 
+    // Reap orphan openalter-spawned containers from a previous run.
+    // Image filter `openalter-scraper:latest` is the ownership signature —
+    // both the scheduler (docker_adapter.ts) and the reauth flow
+    // (reauth_flow.ts) spawn containers from this locally-built image.
+    // Runs unconditionally: gating on `scheduler.adapter === "docker"`
+    // would silently leak reauth orphans for users running with adapter "file".
+    {
+        const orphans = await listContainersByImage("openalter-scraper:latest");
+        if (orphans.length > 0) {
+            console.log(`[main] Reaping ${orphans.length} orphan scraper container(s)`);
+            await Promise.all(orphans.map(removeContainer));
+        }
+    }
+
     // ── Step 14: Start scheduler ──────────────────────────
     if (!cliOptions.noScheduler && operatorConfig.scheduler.enabled) {
         await scheduler.start();
@@ -853,6 +868,19 @@ export async function startApp(
         // 2. Stop scheduler (wait for current cycle)
         await scheduler.stop();
         console.log("[main] Scheduler stopped");
+
+        // 2a. Stop and remove any scraper containers spawned via Docker socket.
+        // scheduler.stop() signals its sessions but doesn't reap the containers,
+        // and reauth-spawned containers aren't visible to the scheduler at all.
+        try {
+            const ours = await listContainersByImage("openalter-scraper:latest");
+            if (ours.length > 0) {
+                console.log(`[main] Removing ${ours.length} scraper container(s)`);
+                await Promise.all(ours.map(removeContainer));
+            }
+        } catch (err) {
+            console.warn("[main] Scraper container cleanup on shutdown failed:", err);
+        }
 
         // 2b. Drain in-flight media downloads (bounded wait; pending dropped).
         await mediaDownloadQueue.shutdown(30_000);
