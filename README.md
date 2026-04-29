@@ -310,31 +310,6 @@ Or via API: `POST /api/v1/credentials/twitter/reauth`.
 **Missing operator.yaml**
 Run `pnpm run setup` to create it from the template.
 
-**Scraper not running after install / no tweets ingesting**
-If you installed from a public-prep build before this commit landed, your
-`config/operator.yaml` may contain `scheduler.adapter: file` (the old default,
-a no-op for the docker install path). Either:
-
-- Edit the file: change `adapter: file` to `adapter: docker` and restart, OR
-- Delete `config/operator.yaml` and restart — it regenerates with `adapter: docker`.
-
-Confirm with: `grep adapter config/operator.yaml` should print `adapter: docker`.
-
-**Scraper containers crash immediately with exit code 125**
-If the audit log shows `scraper_crash` events with `exitCode: 125` and
-`network: scraper-net`, your `config/operator.yaml` was scaffolded with the
-old default network name. `pnpm run setup:docker` creates
-`openalter-scraper-net`, not `scraper-net`, so `docker run --network scraper-net`
-fails before the container starts. Either:
-
-- Edit `config/operator.yaml` — under the `docker:` block, set
-  `scraper_network: "openalter-scraper-net"`, then restart, OR
-- Delete `config/operator.yaml` and restart — it regenerates with the
-  correct network name.
-
-Confirm with: `grep scraper_network config/operator.yaml` should print
-`scraper_network: openalter-scraper-net`.
-
 **`Error response from daemon: network openalter-login-net not found`**
 The two Docker networks weren't created. Run `pnpm run setup:docker`,
 or manually:
