@@ -8,7 +8,7 @@
  * Tests #1–#10 from M4 test matrix.
  */
 
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import request from "supertest";
 import { createApp } from "../../../src/server/app.js";
 import { credentialsRouter } from "../../../src/server/routes/credentials.js";
@@ -279,6 +279,36 @@ describe("Shell 12 M4: Credentials Routes", () => {
         expect(res.status).toBe(200);
         expect(res.body.state).toBe("ready");
         expect(typeof res.body.readyAt).toBe("number");
+        expect(res.body.noVncPort).toBe(5900);
+    });
+
+    // OPENALTER_NOVNC_PORT must be cleaned up via `delete` so the override
+    // doesn't leak into the next test (assignment to undefined leaves the
+    // property defined-but-undefined which behaves differently from unset).
+    afterEach(() => {
+        delete process.env.OPENALTER_NOVNC_PORT;
+    });
+
+    it("GET /twitter/reauth/status reflects custom noVncPort from OPENALTER_NOVNC_PORT", async () => {
+        process.env.OPENALTER_NOVNC_PORT = "5901";
+        const mockManager = createMockManager();
+        let capturedOnReady: (() => void) | undefined;
+        const pendingFn = vi.fn((opts) => {
+            capturedOnReady = opts.onReady;
+            return new Promise<never>(() => {});
+        }) as unknown as Parameters<typeof credentialsRouter>[1];
+        const { app } = createTestApp(mockManager, undefined, pendingFn);
+
+        await authPost(app, "/api/v1/credentials/twitter/reauth");
+        capturedOnReady?.();
+        const res = await authGet(
+            app,
+            "/api/v1/credentials/twitter/reauth/status",
+        );
+
+        expect(res.status).toBe(200);
+        expect(res.body.state).toBe("ready");
+        expect(res.body.noVncPort).toBe(5901);
     });
 
     it("GET /twitter/reauth/status reflects 'completed' on success", async () => {

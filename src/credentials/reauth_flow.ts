@@ -101,6 +101,13 @@ function killContainer(child: ChildProcess): void {
 export async function startReauthFlow(
     options: ReauthFlowOptions,
 ): Promise<ReauthResult> {
+    const rawNoVncPort = process.env.OPENALTER_NOVNC_PORT;
+    const parsedNoVncPort = rawNoVncPort ? Number(rawNoVncPort) : NaN;
+    const defaultNoVncPort =
+        Number.isInteger(parsedNoVncPort) && parsedNoVncPort >= 1 && parsedNoVncPort <= 65535
+            ? parsedNoVncPort
+            : 5900;
+
     const {
         credentialManager,
         audit,
@@ -108,7 +115,7 @@ export async function startReauthFlow(
         containerReadyTimeoutMs = 30_000,
         dockerImage = process.env.OPENALTER_SCRAPER_IMAGE ?? "openalter-scraper:latest",
         dockerNetwork = process.env.OPENALTER_LOGIN_NETWORK ?? "openalter-login-net",
-        noVncPort = 5900,
+        noVncPort = defaultNoVncPort,
         onReady,
         spawnFn = spawn,
     } = options;

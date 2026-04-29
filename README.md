@@ -185,8 +185,9 @@ Live scraping requires a Twitter session cookie. To authenticate:
 2. Ensure Docker is running and the scraper image exists (`openalter-scraper:latest`)
 3. Open the Dashboard → Credentials page
 4. Click **Re-authenticate Twitter** — a Docker container with a headful
-   browser launches and publishes noVNC on `127.0.0.1:5900` (make sure
-   no other VNC server is bound to that port)
+   browser launches and publishes noVNC on `127.0.0.1:5900` by default
+   (override with `OPENALTER_NOVNC_PORT` if 5900 is occupied — see
+   Troubleshooting below)
 5. Log in to Twitter in the browser window
 6. The session cookie is captured, encrypted, and stored locally
 
@@ -313,9 +314,14 @@ stdin (stored in Keychain / Secret Service for future boots). It's
 waiting for your input, not hanging. Subsequent starts are silent.
 
 **Port 5900 already in use during reauth**
-The login container publishes noVNC on `127.0.0.1:5900`. Stop any
-conflicting VNC server (`lsof -i :5900`) and click **Re-authenticate
-Twitter** again.
+The login container publishes noVNC on `127.0.0.1:5900` by default.
+On macOS this conflicts with the built-in Screen Sharing service —
+either disable it in *System Settings → General → Sharing*, or pick
+a different host port:
+
+    OPENALTER_NOVNC_PORT=5901 pnpm run docker:start
+
+Use `lsof -i :5900` to identify any other VNC server holding the port.
 
 ## Development
 

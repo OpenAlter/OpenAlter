@@ -90,7 +90,7 @@ export function useCredentials(): UseCredentialsResult {
 
             if (status.state === 'ready' && !navigated) {
                 navigated = true;
-                const vncUrl = `${window.location.protocol}//${window.location.hostname}:5900/vnc.html?autoconnect=true&resize=scale`;
+                const vncUrl = `${window.location.protocol}//${window.location.hostname}:${status.noVncPort}/vnc.html?autoconnect=true&resize=scale`;
                 if (vncWindow) vncWindow.location.href = vncUrl;
             }
 

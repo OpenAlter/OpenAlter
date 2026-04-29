@@ -276,7 +276,7 @@ export interface CredentialSummary {
 export type TwitterReauthStatus =
     | { state: 'idle' }
     | { state: 'starting'; startedAt: number }
-    | { state: 'ready'; startedAt: number; readyAt: number }
+    | { state: 'ready'; startedAt: number; readyAt: number; noVncPort: number }
     | {
         state: 'completed';
         startedAt: number;

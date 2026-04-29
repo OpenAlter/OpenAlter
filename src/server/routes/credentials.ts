@@ -33,7 +33,7 @@ import {
 export type ReauthStatus =
     | { state: "idle" }
     | { state: "starting"; startedAt: number }
-    | { state: "ready"; startedAt: number; readyAt: number }
+    | { state: "ready"; startedAt: number; readyAt: number; noVncPort: number }
     | {
         state: "completed";
         startedAt: number;
@@ -116,16 +116,25 @@ export function credentialsRouter(
             const startedAt = Date.now();
             reauthStatus = { state: "starting", startedAt };
 
+            const rawPort = process.env.OPENALTER_NOVNC_PORT;
+            const parsedPort = rawPort ? Number(rawPort) : NaN;
+            const noVncPort =
+                Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535
+                    ? parsedPort
+                    : 5900;
+
             void startReauthFn({
                 credentialManager: deps.credentialManager,
                 audit: deps.audit
                     ? (entry) => deps.audit.log(entry.actor, entry.action, entry.target, entry.metadata)
                     : undefined,
+                noVncPort,
                 onReady: () => {
                     reauthStatus = {
                         state: "ready",
                         startedAt,
                         readyAt: Date.now(),
+                        noVncPort,
                     };
                 },
             })
