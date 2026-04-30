@@ -71,17 +71,6 @@ automatically.
   ```
 
 ## Quick Start
-
-### Option A: Local (recommended for first try)
-
-```bash
-git clone https://github.com/OpenAlter/OpenAlter.git && cd OpenAlter
-pnpm install               # Installs root + dashboard (pnpm workspace)
-pnpm run build             # Compiles TypeScript + builds Dashboard
-pnpm start
-# Open http://localhost:3847 — the in-app onboarding wizard guides setup
-```
-
 The API token is auto-generated and printed to console on first start.
 Copy it — the Dashboard needs it to authenticate. Default config files
 (`operator.yaml`, `filters.yaml`, `platforms.yaml`) are created in
@@ -91,7 +80,7 @@ by hand-editing `config/operator.yaml` (see [`operator.yaml.example`](./operator
 for a richly-commented reference) or [`docs/values.md`](./docs/values.md) for
 values-engine details.
 
-### Option B: Docker Compose
+### To start run in terminal: Docker Compose
 
 ```bash
 git clone https://github.com/OpenAlter/OpenAlter.git && cd OpenAlter
