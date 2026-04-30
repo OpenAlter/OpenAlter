@@ -146,6 +146,8 @@ export function credentialsRouter(
                             completedAt: Date.now(),
                             handle: result.handle,
                         };
+                        // Wake the scheduler if it was waiting for a platform.
+                        deps.scheduler?.notifyConnectionChanged();
                     } else {
                         reauthStatus = {
                             state: "failed",
@@ -241,6 +243,12 @@ export function credentialsRouter(
             }
 
             await deps.credentialManager.delete(id);
+
+            // If the deleted credential affects platform connectivity, let the
+            // scheduler know — it should drop into waiting_for_setup rather
+            // than keep hammering scrape() with no creds.
+            deps.scheduler?.notifyConnectionChanged();
+
             res.status(204).send();
         },
     );

@@ -642,6 +642,7 @@ export async function startApp(
 
     const runPipeline = async (
         posts: NormalizedPost[],
+        options?: { signal?: AbortSignal },
     ): Promise<PipelineCycleResult> => {
         const cycleId = `cycle-${Date.now()}-${randomBytes(4).toString("hex")}`;
         // Re-read per cycle so dashboard edits to filters.yaml / operator.yaml
@@ -656,7 +657,7 @@ export async function startApp(
             true, // useStructuredOutputs — default for PoC
             valuesEngine,
         );
-        const result = await runCycle(posts, pipelineConfig, pipelineDeps);
+        const result = await runCycle(posts, pipelineConfig, pipelineDeps, options);
         return {
             success: result.success,
             failedStage: result.failedStage ?? undefined,
@@ -678,6 +679,7 @@ export async function startApp(
         db: database,
         audit,
         config: operatorConfig.scheduler,
+        credentials: credentialManager,
     });
     console.log("[main] Scheduler initialized");
 

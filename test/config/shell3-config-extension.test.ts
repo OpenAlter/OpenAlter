@@ -93,8 +93,15 @@ describe("OperatorConfig — scheduler section", () => {
     it("Test #3: empty parse defaults — scheduler", () => {
         const result = OperatorConfigSchema.parse(MINIMAL_OPERATOR);
         expect(result.scheduler.enabled).toBe(true);
-        expect(result.scheduler.interval_minutes).toBe(30);
+        // Continuous mode by default — chains cycles back-to-back (subject to
+        // min_cycle_interval_seconds floor).
+        expect(result.scheduler.interval_minutes).toBe(0);
+        expect(result.scheduler.min_cycle_interval_seconds).toBe(60);
+        expect(result.scheduler.cycle_timeout_minutes).toBe(60);
         expect(result.scheduler.max_consecutive_failures).toBe(3);
+        expect(result.scheduler.backoff_base_seconds).toBe(30);
+        expect(result.scheduler.backoff_max_seconds).toBe(1800);
+        expect(result.scheduler.hard_pause_failures).toBe(50);
         expect(result.scheduler.adapter).toBe("docker");
     });
 
@@ -123,10 +130,18 @@ describe("OperatorConfig — scheduler section", () => {
         expect(result.success).toBe(false);
     });
 
-    it("Test #12: invalid interval — zero", () => {
+    it("Test #12: interval_minutes: 0 is valid (continuous mode)", () => {
         const result = OperatorConfigSchema.safeParse({
             ...MINIMAL_OPERATOR,
             scheduler: { interval_minutes: 0 },
+        });
+        expect(result.success).toBe(true);
+    });
+
+    it("Test #12b: invalid interval — negative", () => {
+        const result = OperatorConfigSchema.safeParse({
+            ...MINIMAL_OPERATOR,
+            scheduler: { interval_minutes: -1 },
         });
         expect(result.success).toBe(false);
     });
@@ -313,7 +328,7 @@ describe("ConfigManager integration — Shell 3 fields", () => {
     it("Test #21: ConfigManager — scheduler defaults", () => {
         const op = manager.getOperatorConfig();
         expect(op.scheduler.enabled).toBe(true);
-        expect(op.scheduler.interval_minutes).toBe(30);
+        expect(op.scheduler.interval_minutes).toBe(0);
         expect(op.scheduler.max_consecutive_failures).toBe(3);
         expect(op.scheduler.adapter).toBe("docker");
     });

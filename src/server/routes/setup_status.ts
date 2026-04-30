@@ -16,6 +16,7 @@ import { Router, type Request, type Response } from "express";
 import type { DatabaseManager } from "../../storage/database.js";
 import type { CredentialManager } from "../../credentials/manager.js";
 import type { ConfigManager } from "../../config/manager.js";
+import { isAnyPlatformConnected } from "../../platforms/connections.js";
 import { getCachedValuesStatus } from "./values.js";
 
 // ── Types ─────────────────────────────────────────────────
@@ -43,14 +44,13 @@ export function createSetupStatusRouter(deps: SetupStatusDeps): Router {
 
     router.get("/status", (_req: Request, res: Response) => {
         try {
-            // Check Twitter credential status
+            // Need at least one connected platform. Today: Twitter only.
+            // The helper is the single extension point for future platforms.
             let needsTwitterAuth = true;
             if (deps.credentialManager) {
                 try {
-                    const twitterStatus = deps.credentialManager.getStatus("twitter_session");
-                    needsTwitterAuth = twitterStatus !== "active";
+                    needsTwitterAuth = !isAnyPlatformConnected(deps.credentialManager);
                 } catch {
-                    // Credential store not available — needs auth
                     needsTwitterAuth = true;
                 }
             }

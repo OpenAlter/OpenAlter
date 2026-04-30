@@ -79,8 +79,13 @@ export interface ScraperAdapter {
     /** Human-readable adapter name. Used in audit logs and system status. */
     readonly name: string;
 
-    /** Fetch posts from the data source. */
-    scrape(): Promise<ScraperResult>;
+    /**
+     * Fetch posts from the data source. Optional `signal` cancels in-flight
+     * work (e.g. on cycle timeout). Implementations that spawn external
+     * processes (docker) MUST actively terminate them on abort to avoid
+     * ghost work overlapping the next cycle.
+     */
+    scrape(options?: { signal?: AbortSignal }): Promise<ScraperResult>;
 
     /** Check if adapter is ready to operate. Never throws. */
     healthCheck(): Promise<HealthCheckResult>;

@@ -98,19 +98,37 @@ export const ServerConfigSchema = z.object({
     cors_origins: z.array(z.string()).default([]),
 }).default({});
 
-// --- Scheduler section (Shell 3 Module 2: Scheduler) ---
+// --- Scheduler section ---
 export const SchedulerConfigSchema = z.object({
-    /** Enable automatic scheduling. false = server-only mode (manual trigger via API).
-     *  Used by: Shell 3 Module 2 (Scheduler) */
+    /** Enable automatic scheduling. false = server-only mode (manual trigger via API). */
     enabled: z.boolean().default(true),
-    /** Interval between cycles in minutes.
-     *  Used by: Shell 3 Module 2 (Scheduler) */
-    interval_minutes: z.number().int().min(1).max(1440).default(30),
-    /** Auto-pause scheduler after N consecutive failures.
-     *  Used by: Shell 3 Module 2 (Scheduler) */
+    /** Interval between cycles in minutes. 0 = chain cycles back-to-back (continuous mode);
+     *  the next cycle starts immediately after the previous one ends, subject to the
+     *  min_cycle_interval_seconds floor below. */
+    interval_minutes: z.number().int().min(0).max(1440).default(0),
+    /** Floor on the gap between cycles in continuous mode. Prevents busy-looping when a
+     *  cycle finishes in milliseconds (e.g. empty scrape). Applied as max(interval_minutes*60, this).
+     *  Platform-neutral name; will become a per-platform default once multi-platform lands. */
+    min_cycle_interval_seconds: z.number().int().min(0).max(3600).default(60),
+    /** Hard upper bound on a single cycle's duration. When exceeded, an AbortSignal cancels
+     *  the in-flight scrape and pipeline; the cycle is recorded as failed and the chain
+     *  proceeds. Default 60 minutes is generous for slow hardware; bound 720m (12h) prevents
+     *  accidental "infinity". */
+    cycle_timeout_minutes: z.number().int().min(1).max(720).default(60),
+    /** After this many consecutive failures the dashboard surfaces a "degraded" health
+     *  warning. The scheduler keeps running with exponential backoff regardless — this is
+     *  a soft warning threshold, not a stop condition. */
     max_consecutive_failures: z.number().int().min(1).max(100).default(3),
-    /** Which scraper adapter to use.
-     *  Used by: Shell 3 Module 1 (Scraper Adapter factory) */
+    /** Exponential backoff base in seconds. delay = min(base * 2^(failures-1), max). */
+    backoff_base_seconds: z.number().int().min(1).max(3600).default(30),
+    /** Cap on the exponential backoff delay in seconds. Default 1800s = 30min. */
+    backoff_max_seconds: z.number().int().min(1).max(86400).default(1800),
+    /** Hard-pause safety net: after this many consecutive failures, stop scheduling and
+     *  require manual /resume. Default 50 ≈ 25 hours of broken state at the 30-min cap —
+     *  long enough that no transient outage hits it, short enough that a permanently broken
+     *  install (wrong API token, ollama uninstalled, disk full) eventually surfaces an alert. */
+    hard_pause_failures: z.number().int().min(1).max(10000).default(50),
+    /** Which scraper adapter to use. */
     adapter: z.enum(["file", "stdin", "docker"]).default("docker"),
 }).default({});
 

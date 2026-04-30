@@ -181,8 +181,14 @@ backup alone.
 | `models.l3` | `llama3.1:8b` | Ollama model for relevance scoring |
 | `models.embedding` | `nomic-embed-text` | Embedding model for dedup + RAG |
 | `scheduler.adapter` | `docker` | `docker` = live Twitter, `file` = local test data |
-| `scheduler.interval_minutes` | `30` | Scraping interval in minutes |
+| `scheduler.interval_minutes` | `0` | Minutes between cycles. `0` = continuous (next cycle starts as soon as the previous one ends) |
+| `scheduler.min_cycle_interval_seconds` | `60` | Floor on inter-cycle gap. Prevents busy-loops on empty scrapes in continuous mode |
+| `scheduler.cycle_timeout_minutes` | `60` | A cycle exceeding this is force-killed (AbortSignal). Prevents hangs from blocking the chain |
+| `scheduler.backoff_max_seconds` | `1800` | Cap on exponential backoff after consecutive failures (default 30 min) |
+| `scheduler.hard_pause_failures` | `50` | After this many consecutive failures the scheduler stops and requires manual `/resume`. Safety net only — transient failures never reach this |
 | `ollama.base_url` | `http://127.0.0.1:11434` | Ollama API URL |
+
+On a fresh install with no Twitter session, the scheduler shows **"awaiting setup"** in the dashboard and runs no cycles until you connect a platform. Once connected it transitions to running automatically — no restart needed.
 
 Full field reference with descriptions: [`operator.yaml.example`](./operator.yaml.example)
 

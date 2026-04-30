@@ -126,6 +126,8 @@ export interface L2Dependencies {
     db: DatabaseManager;
     /** AuditLogger — for logging processing events */
     auditLogger: AuditLogger;
+    /** Optional cycle-level abort signal forwarded into ollama calls. */
+    signal?: AbortSignal;
 }
 
 /** Per-post L2 processing result */
@@ -316,7 +318,7 @@ async function processOneL2(
     try {
         const result = await callWithRetry<L2Output>(
             async () => {
-                const response = await deps.ollama.chat(request);
+                const response = await deps.ollama.chat(request, { signal: deps.signal });
                 // Capture token usage from last response
                 tokenUsage = {
                     prompt: response.prompt_eval_count ?? 0,
@@ -464,7 +466,7 @@ export async function processL2(
     }
 
     // VRAM management: unload L2 model after ALL posts processed
-    await deps.ollama.unloadModel(config.model);
+    await deps.ollama.unloadModel(config.model, { signal: deps.signal });
     deps.auditLogger.log("system", "model_unloaded", config.model, {
         layer: "l2",
         postsProcessed: posts.length,

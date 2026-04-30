@@ -36,7 +36,7 @@ export class FileAdapter implements ScraperAdapter {
 
     constructor(private readonly config: ScraperFileAdapterConfig) { }
 
-    async scrape(): Promise<ScraperResult> {
+    async scrape(_options?: { signal?: AbortSignal }): Promise<ScraperResult> {
         const now = new Date().toISOString();
 
         // Step 1: List .ndjson files, sorted ascending (FIFO)

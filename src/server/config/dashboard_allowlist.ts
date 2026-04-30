@@ -70,9 +70,17 @@ export const DASHBOARD_WRITABLE_PATHS: readonly AllowlistEntry[] = [
     { path: "mobile.rate_limit.refill_per_min",  label: "Rate-limit refill",    section: "mobile", kind: "int", unit: "per min", min: 1, max: 10000, restartRequired: false },
 
     // ── Scheduler ───────────────────────────────────────────────────
-    { path: "scheduler.enabled",                  label: "Scheduler enabled",         section: "scheduler", kind: "bool",                          restartRequired: true },
-    { path: "scheduler.interval_minutes",         label: "Cycle interval",            section: "scheduler", kind: "int", unit: "min", min: 1, max: 1440, restartRequired: true },
-    { path: "scheduler.max_consecutive_failures", label: "Max failures before pause", section: "scheduler", kind: "int",              min: 1, max: 100,  restartRequired: true },
+    // restartRequired: true on all scheduler fields because ConfigManager replaces
+    // the operator-config snapshot on update; the scheduler's deps.config
+    // reference goes stale until the process restarts.
+    { path: "scheduler.enabled",                       label: "Scheduler enabled",                section: "scheduler", kind: "bool",                          restartRequired: true },
+    { path: "scheduler.interval_minutes",              label: "Cycle interval (0 = continuous)", section: "scheduler", kind: "int", unit: "min", min: 0, max: 1440, restartRequired: true },
+    { path: "scheduler.min_cycle_interval_seconds",    label: "Min gap between cycles",           section: "scheduler", kind: "int", unit: "s",   min: 0, max: 3600, restartRequired: true },
+    { path: "scheduler.cycle_timeout_minutes",         label: "Cycle timeout",                    section: "scheduler", kind: "int", unit: "min", min: 1, max: 720,  restartRequired: true },
+    { path: "scheduler.max_consecutive_failures",      label: "Failures before degraded warning", section: "scheduler", kind: "int",              min: 1, max: 100,  restartRequired: true },
+    { path: "scheduler.backoff_base_seconds",          label: "Backoff base",                     section: "scheduler", kind: "int", unit: "s",   min: 1, max: 3600, restartRequired: true },
+    { path: "scheduler.backoff_max_seconds",           label: "Backoff cap",                      section: "scheduler", kind: "int", unit: "s",   min: 1, max: 86400, restartRequired: true },
+    { path: "scheduler.hard_pause_failures",           label: "Hard pause threshold",             section: "scheduler", kind: "int",              min: 1, max: 10000, restartRequired: true },
 
     // ── Engagement ──────────────────────────────────────────────────
     { path: "engagement.enabled",             label: "Engagement enabled",   section: "engagement", kind: "bool",                            restartRequired: true },

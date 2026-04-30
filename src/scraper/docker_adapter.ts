@@ -114,8 +114,12 @@ export class DockerScraperAdapter implements ScraperAdapter {
     // scrape() — ScraperAdapter implementation
     // ---------------------------------------------------------------
 
-    async scrape(): Promise<ScraperResult> {
+    async scrape(options?: { signal?: AbortSignal }): Promise<ScraperResult> {
         const scrapedAt = new Date().toISOString();
+        const signal = options?.signal;
+        if (signal?.aborted) {
+            throw signal.reason ?? new Error("aborted");
+        }
 
         // [SI-28] Validate twitter_session BEFORE spawning container
         const twitterStatus = this.deps.credentialManager.getStatus("twitter_session");
@@ -304,9 +308,46 @@ export class DockerScraperAdapter implements ScraperAdapter {
             }
         }, this.config.sessionTimeoutMs);
 
+        // Honor external abort (cycle timeout) — actively stop the container so
+        // the next cycle doesn't briefly run alongside this one. The `aborted`
+        // flag is set by our listener; we only throw if the listener fired
+        // (i.e. abort caused the unwind), not if abort happens to fire after
+        // a natural completion.
+        let aborted = false;
+        const onAbort = (): void => {
+            aborted = true;
+            this.deps.auditLogger({
+                actor: "system",
+                action: "scraper_timeout",
+                target: "docker",
+                metadata: { containerName, type: "abort" },
+            });
+            try {
+                spawn("docker", ["stop", containerName]);
+            } catch {
+                // already stopped
+            }
+        };
+        if (signal) {
+            if (signal.aborted) {
+                onAbort();
+            } else {
+                signal.addEventListener("abort", onAbort, { once: true });
+            }
+        }
+
         // Wait for session to complete
-        const ipcResult = await handle.result;
-        clearTimeout(timeoutId);
+        let ipcResult;
+        try {
+            ipcResult = await handle.result;
+        } finally {
+            clearTimeout(timeoutId);
+            signal?.removeEventListener("abort", onAbort);
+        }
+
+        if (aborted) {
+            throw signal?.reason ?? new Error("aborted");
+        }
 
         // Clear sendCommand after session ends
         this.currentSendCommand = undefined;

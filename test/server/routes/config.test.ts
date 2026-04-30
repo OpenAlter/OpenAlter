@@ -92,7 +92,7 @@ describe("config router", () => {
             expect(res.body.entries.some((e: { path: string }) => e.path === "mobile.enabled")).toBe(true);
             // Every entry should appear in values keyed by its path
             expect(res.body.values["mobile.enabled"]).toBe(false);
-            expect(res.body.values["scheduler.interval_minutes"]).toBe(30);
+            expect(res.body.values["scheduler.interval_minutes"]).toBe(0);
             // Denylisted paths must not appear
             expect(res.body.values).not.toHaveProperty("server.api_token");
             expect(res.body.values).not.toHaveProperty("security.network_mode");

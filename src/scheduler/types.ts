@@ -3,10 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Shell 3 Module 2 — Scheduler Types
- *
- * All types consumed by the Scheduler class.
- * Imports from existing modules for dependency injection.
+ * Scheduler types — dependency injection, status, events, cycle results.
  *
  * @module scheduler/types
  */
@@ -16,6 +13,7 @@ import type { DatabaseManager } from "../storage/database.js";
 import type { AuditLogger } from "../storage/audit_logger.js";
 import type { NormalizedPost } from "../schemas/normalized_post.js";
 import type { SchedulerConfig } from "../config/schemas.js";
+import type { CredentialManager } from "../credentials/manager.js";
 
 // ============================================================
 // Pipeline Result (simplified for Scheduler consumption)
@@ -57,10 +55,13 @@ export interface SchedulerDependencies {
     adapter: ScraperAdapter;
 
     /**
-     * Pipeline entry point — Shell 2 Module 8 runCycle function.
-     * Scheduler receives it as dependency (decoupled from pipeline internals).
+     * Pipeline entry point. Accepts an optional AbortSignal so cycle timeouts
+     * can cancel in-flight ollama calls instead of leaving them as ghost work.
      */
-    runPipeline: (posts: NormalizedPost[]) => Promise<PipelineCycleResult>;
+    runPipeline: (
+        posts: NormalizedPost[],
+        options?: { signal?: AbortSignal },
+    ) => Promise<PipelineCycleResult>;
 
     /** Database manager — for scheduler state persistence */
     db: DatabaseManager;
@@ -70,6 +71,14 @@ export interface SchedulerDependencies {
 
     /** Scheduler config from operator.yaml */
     config: SchedulerConfig;
+
+    /**
+     * Credential store — used to gate the scheduler on platform connection
+     * state. May be null/undefined if the credential subsystem failed to
+     * initialize (e.g. wrong master key); in that case the scheduler treats
+     * "no platform connected" and stays in waiting_for_setup.
+     */
+    credentials: CredentialManager | null;
 }
 
 // ============================================================
@@ -77,8 +86,21 @@ export interface SchedulerDependencies {
 // ============================================================
 
 export interface SchedulerStatus {
-    /** Current scheduler state */
-    state: "idle" | "running" | "paused" | "stopped";
+    /**
+     * Current scheduler state. `waiting_for_setup` means no platform is
+     * connected yet — the scheduler is intentionally idle until the user
+     * connects credentials.
+     */
+    state: "idle" | "running" | "paused" | "stopped" | "waiting_for_setup";
+
+    /**
+     * Operational health, orthogonal to lifecycle state. Only meaningful
+     * when state === "running".
+     * - healthy: zero consecutive failures
+     * - degraded: 1+ failures but below max_consecutive_failures
+     * - backoff: at/above max_consecutive_failures, retrying with exponential backoff
+     */
+    health: "healthy" | "degraded" | "backoff";
 
     /** Is a cycle currently executing? */
     currentCycle: boolean;
@@ -95,11 +117,20 @@ export interface SchedulerStatus {
     /** Total cycles completed since first start (persisted across restarts) */
     totalCycles: number;
 
-    /** Estimated ISO timestamp of next scheduled cycle (null if not running) */
+    /** ISO timestamp of next scheduled cycle (null if not running) */
     nextCycleAt: string | null;
+
+    /** Actual delay in ms until the next cycle (reflects backoff, not just interval) */
+    nextCycleDelayMs: number | null;
 
     /** Interval in minutes */
     intervalMinutes: number;
+
+    /** Hard upper bound on a single cycle's duration */
+    cycleTimeoutMinutes: number;
+
+    /** Currently connected platforms (e.g. ["twitter"]) */
+    connectedPlatforms: readonly string[];
 }
 
 // ============================================================
@@ -142,4 +173,5 @@ export type SchedulerEvents = {
     "scheduler:resumed": Record<string, never>;
     "scheduler:started": Record<string, never>;
     "scheduler:stopped": Record<string, never>;
+    "scheduler:waiting_for_setup": { reason: "no_platform_connected" | "disconnected" };
 };

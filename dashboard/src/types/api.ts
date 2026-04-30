@@ -210,14 +210,18 @@ export interface AnomalyEntry {
 // ═══════════════════════════════════════════════════════════════
 
 export interface SchedulerStatus {
-    state: 'idle' | 'running' | 'paused' | 'stopped';
+    state: 'idle' | 'running' | 'paused' | 'stopped' | 'waiting_for_setup';
+    health: 'healthy' | 'degraded' | 'backoff';
     currentCycle: boolean;
     lastCycleAt: string | null;
     lastCycleResult: 'success' | 'partial' | 'failure' | 'empty' | null;
     consecutiveFailures: number;
     totalCycles: number;
     nextCycleAt: string | null;
+    nextCycleDelayMs: number | null;
     intervalMinutes: number;
+    cycleTimeoutMinutes: number;
+    connectedPlatforms: readonly string[];
 }
 
 // ═══════════════════════════════════════════════════════════════

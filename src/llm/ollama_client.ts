@@ -177,7 +177,10 @@ export class OllamaClient {
      * @throws {OllamaTimeoutError} On timeout
      * @throws {OllamaParseError} On malformed JSON response
      */
-    async chat(request: OllamaChatRequest): Promise<OllamaChatResponse> {
+    async chat(
+        request: OllamaChatRequest,
+        options?: { signal?: AbortSignal },
+    ): Promise<OllamaChatResponse> {
         if (request.options?.num_predict == null) {
             throw new Error(
                 "OllamaClient.chat(): options.num_predict is REQUIRED. " +
@@ -189,6 +192,7 @@ export class OllamaClient {
             "/api/chat",
             request,
             this.timeoutChatMs,
+            options?.signal,
         );
     }
 
@@ -197,11 +201,15 @@ export class OllamaClient {
      *
      * @throws {OllamaHttpError|OllamaConnectionError|OllamaTimeoutError|OllamaParseError}
      */
-    async embed(request: OllamaEmbeddingRequest): Promise<Float32Array> {
+    async embed(
+        request: OllamaEmbeddingRequest,
+        options?: { signal?: AbortSignal },
+    ): Promise<Float32Array> {
         const response = await this.request<OllamaEmbeddingResponse>(
             "/api/embed",
             request,
             this.timeoutEmbedMs,
+            options?.signal,
         );
 
         if (
@@ -227,7 +235,10 @@ export class OllamaClient {
      * is the documented way to tell Ollama "release this model from VRAM".
      * The unload itself is async on the server side.
      */
-    async unloadModel(modelName: string): Promise<void> {
+    async unloadModel(
+        modelName: string,
+        options?: { signal?: AbortSignal },
+    ): Promise<void> {
         await this.request<unknown>(
             "/api/chat",
             {
@@ -237,6 +248,7 @@ export class OllamaClient {
                 stream: false,
             },
             UTILITY_TIMEOUT_MS,
+            options?.signal,
         );
     }
 
@@ -315,9 +327,23 @@ export class OllamaClient {
         path: string,
         body: unknown,
         timeoutMs: number,
+        externalSignal?: AbortSignal,
     ): Promise<T> {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        // Merge external (cycle-level) abort with internal timeout.
+        // If the external signal fires, propagate it into our controller so
+        // the in-flight fetch is cancelled immediately.
+        let onExternalAbort: (() => void) | undefined;
+        if (externalSignal) {
+            if (externalSignal.aborted) {
+                controller.abort(externalSignal.reason);
+            } else {
+                onExternalAbort = (): void => controller.abort(externalSignal.reason);
+                externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+            }
+        }
 
         try {
             const url = `${this.baseUrl}${path}`;
@@ -413,6 +439,9 @@ export class OllamaClient {
             }
         } finally {
             clearTimeout(timer);
+            if (onExternalAbort && externalSignal) {
+                externalSignal.removeEventListener("abort", onExternalAbort);
+            }
         }
     }
 

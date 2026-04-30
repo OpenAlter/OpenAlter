@@ -68,6 +68,8 @@ export interface L3Dependencies {
     auditLogger: AuditLogger;
     /** Optional media download queue. In feed_only mode, shown posts are enqueued after markPostShownWithVersion. */
     mediaQueue?: MediaDownloadQueue;
+    /** Optional cycle-level abort signal forwarded into ollama calls. */
+    signal?: AbortSignal;
 }
 
 /** Input to L3 — post that passed L2 with its L2 output */
@@ -159,7 +161,7 @@ async function processOneL3(
     try {
         const result = await callWithRetry<L3Output>(
             async () => {
-                const response = await deps.ollama.chat(request);
+                const response = await deps.ollama.chat(request, { signal: deps.signal });
                 // Capture token usage from last response
                 tokenUsage = {
                     prompt: response.prompt_eval_count ?? 0,
@@ -393,7 +395,7 @@ export async function processL3(
     stats.avgRelevance = scoredCount > 0 ? relevanceSum / scoredCount : 0;
 
     // VRAM management: unload L3 model after ALL posts processed
-    await deps.ollama.unloadModel(config.model);
+    await deps.ollama.unloadModel(config.model, { signal: deps.signal });
     deps.auditLogger.log("system", "model_unloaded", config.model, {
         layer: "l3",
         postsProcessed: posts.length,

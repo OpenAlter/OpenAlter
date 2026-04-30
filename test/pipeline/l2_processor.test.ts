@@ -393,7 +393,7 @@ describe("L2 Processor", () => {
 
         await processL2([post], config, deps);
 
-        expect(deps.ollama.unloadModel).toHaveBeenCalledWith("phi3.5:latest");
+        expect(deps.ollama.unloadModel).toHaveBeenCalledWith("phi3.5:latest", { signal: undefined });
     });
 
     // ── TB-13: Module 4 Delegation ─────────────────────────────

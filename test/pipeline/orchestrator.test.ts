@@ -577,7 +577,7 @@ describe("Pipeline Orchestrator", () => {
 
             await runCycle(posts, config, deps);
 
-            expect(mockOllama.unloadModel).toHaveBeenCalledWith("nomic-embed-text");
+            expect(mockOllama.unloadModel).toHaveBeenCalledWith("nomic-embed-text", { signal: undefined });
 
             const l1Idx = callOrder.indexOf("filterL1");
             const unloadIdx = callOrder.indexOf("unloadModel");

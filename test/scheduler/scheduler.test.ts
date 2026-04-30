@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Shell 3 Module 2 — Scheduler Tests
- * 35 tests: lifecycle, cycles, scheduling (fake timers), persistence,
- * auto-pause, events, graceful stop, audit.
+ * Scheduler tests — lifecycle, cycles, scheduling (fake timers), persistence,
+ * backoff, hard pause, readiness gate, cycle timeout, events, graceful stop,
+ * audit.
  */
 
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -15,6 +15,7 @@ import type {
     PipelineCycleResult,
 } from "../../src/scheduler/types.js";
 import type { ScraperResult } from "../../src/scraper/index.js";
+import type { CredentialManager } from "../../src/credentials/manager.js";
 
 // ── Helpers ───────────────────────────────────────────────────
 
@@ -53,6 +54,12 @@ function mockScrapeResult(posts = [mockPost()]): ScraperResult {
     };
 }
 
+function mockCredentials(twitterStatus: "active" | "expired" | "not_configured" = "active"): CredentialManager {
+    return {
+        getStatus: vi.fn().mockReturnValue(twitterStatus),
+    } as unknown as CredentialManager;
+}
+
 function createMockDeps(overrides?: Partial<SchedulerDependencies>): SchedulerDependencies {
     return {
         adapter: {
@@ -71,9 +78,17 @@ function createMockDeps(overrides?: Partial<SchedulerDependencies>): SchedulerDe
         config: {
             enabled: true,
             interval_minutes: 30,
+            min_cycle_interval_seconds: 0,
+            cycle_timeout_minutes: 60,
             max_consecutive_failures: 3,
+            backoff_base_seconds: 30,
+            backoff_max_seconds: 1800,
+            // Tests assert "auto-pause at 3 failures" semantics — keep the threshold
+            // there for legacy assertions. New backoff/timeout tests override per-case.
+            hard_pause_failures: 3,
             adapter: "file" as const,
         },
+        credentials: mockCredentials("active"),
         ...overrides,
     };
 }
@@ -576,16 +591,16 @@ describe("Scheduler", () => {
         it("#12 (full): resume resets consecutiveFailures", async () => {
             vi.useFakeTimers();
             const deps = createMockDeps();
+            // Start with one failure so consecutiveFailures > 0, then pause and
+            // resume; resume must zero the counter.
             deps.runPipeline = vi.fn()
-                .mockResolvedValueOnce(mockPipelineResult({ success: false }))
                 .mockResolvedValueOnce(mockPipelineResult({ success: false }))
                 .mockResolvedValue(mockPipelineResult({ success: true }));
             const s = new Scheduler(deps);
             s.setMaxListeners(20);
 
-            await s.start(); // fail 1
-            await vi.advanceTimersByTimeAsync(30 * 60 * 1000); // fail 2
-            expect(s.getStatus().consecutiveFailures).toBe(2);
+            await s.start(); // cycle 1 = fail → failures=1
+            expect(s.getStatus().consecutiveFailures).toBe(1);
 
             s.pause();
             s.resume();
@@ -593,6 +608,310 @@ describe("Scheduler", () => {
 
             await s.stop();
             vi.useRealTimers();
+        });
+    });
+
+    // ══════════════════════════════════════════════════════════
+    // Group 8: Continuous mode + min-interval floor
+    // ══════════════════════════════════════════════════════════
+
+    describe("continuous mode", () => {
+        beforeEach(() => vi.useFakeTimers());
+        afterEach(() => vi.useRealTimers());
+
+        it("interval_minutes: 0 → cycles chain back-to-back", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 0,
+                    min_cycle_interval_seconds: 0,
+                    cycle_timeout_minutes: 60,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 30,
+                    backoff_max_seconds: 1800,
+                    hard_pause_failures: 50,
+                    adapter: "file",
+                },
+            });
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            await s.start();
+            expect(deps.runPipeline).toHaveBeenCalledTimes(1);
+            // Continuous mode: each cycle queues the next at delay=0, so
+            // draining the macrotask queue fires multiple in succession.
+            await vi.advanceTimersByTimeAsync(1);
+            expect((deps.runPipeline as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThanOrEqual(2);
+            await s.stop();
+        });
+
+        it("min_cycle_interval_seconds floor delays continuous mode", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 0,
+                    min_cycle_interval_seconds: 60,
+                    cycle_timeout_minutes: 60,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 30,
+                    backoff_max_seconds: 1800,
+                    hard_pause_failures: 50,
+                    adapter: "file",
+                },
+            });
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            await s.start();
+            // Cycle 1 already fired in start(). Cycle 2 should NOT fire until 60s.
+            await vi.advanceTimersByTimeAsync(30_000);
+            expect(deps.runPipeline).toHaveBeenCalledTimes(1);
+            await vi.advanceTimersByTimeAsync(30_001);
+            expect(deps.runPipeline).toHaveBeenCalledTimes(2);
+            await s.stop();
+        });
+
+        it("empty scrape with continuous mode does not busy-loop", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 0,
+                    min_cycle_interval_seconds: 60,
+                    cycle_timeout_minutes: 60,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 30,
+                    backoff_max_seconds: 1800,
+                    hard_pause_failures: 50,
+                    adapter: "file",
+                },
+            });
+            deps.adapter.scrape = vi.fn().mockResolvedValue(mockScrapeResult([]));
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            await s.start();
+            const scrapeCalls1 = (deps.adapter.scrape as ReturnType<typeof vi.fn>).mock.calls.length;
+            // Within the first 60s window, no further cycle.
+            await vi.advanceTimersByTimeAsync(30_000);
+            expect((deps.adapter.scrape as ReturnType<typeof vi.fn>).mock.calls.length).toBe(scrapeCalls1);
+            await vi.advanceTimersByTimeAsync(30_001);
+            expect((deps.adapter.scrape as ReturnType<typeof vi.fn>).mock.calls.length).toBe(scrapeCalls1 + 1);
+            await s.stop();
+        });
+    });
+
+    // ══════════════════════════════════════════════════════════
+    // Group 9: Cycle timeout (AbortSignal)
+    // ══════════════════════════════════════════════════════════
+
+    describe("cycle timeout", () => {
+        beforeEach(() => vi.useFakeTimers());
+        afterEach(() => vi.useRealTimers());
+
+        it("hung pipeline aborted after cycle_timeout_minutes; cycle marked failed", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 30,
+                    min_cycle_interval_seconds: 0,
+                    cycle_timeout_minutes: 1,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 30,
+                    backoff_max_seconds: 1800,
+                    hard_pause_failures: 50,
+                    adapter: "file",
+                },
+            });
+            // runPipeline awaits the abort signal forever; resolves only when aborted.
+            deps.runPipeline = vi.fn().mockImplementation(
+                (_posts, options?: { signal?: AbortSignal }) =>
+                    new Promise((_, reject) => {
+                        const signal = options?.signal;
+                        if (!signal) return;
+                        if (signal.aborted) reject(signal.reason);
+                        signal.addEventListener("abort", () => reject(signal.reason));
+                    }),
+            );
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            const triggerPromise = s.trigger();
+            await vi.advanceTimersByTimeAsync(60_001);
+            const result = await triggerPromise;
+            expect(result.outcome).toBe("error");
+            expect(result.error).toMatch(/timeout/i);
+            expect(s.getStatus().currentCycle).toBe(false);
+            expect(s.getStatus().consecutiveFailures).toBe(1);
+        });
+    });
+
+    // ══════════════════════════════════════════════════════════
+    // Group 10: Backoff (replaces auto-pause-after-3)
+    // ══════════════════════════════════════════════════════════
+
+    describe("backoff", () => {
+        beforeEach(() => vi.useFakeTimers());
+        afterEach(() => vi.useRealTimers());
+
+        it("after 3 failures, next cycle delay = 30s * 2^2 = 120s", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 30,
+                    min_cycle_interval_seconds: 0,
+                    cycle_timeout_minutes: 60,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 30,
+                    backoff_max_seconds: 1800,
+                    hard_pause_failures: 50,
+                    adapter: "file",
+                },
+            });
+            deps.runPipeline = vi.fn().mockResolvedValue(mockPipelineResult({ success: false }));
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            await s.trigger(); // failures=1
+            await s.trigger(); // failures=2
+            await s.trigger(); // failures=3 → hits hard_pause threshold (50, so still running)
+            // Manually start the chain to compute next delay
+            // Use direct getStatus while running — simulate via a fresh Scheduler that starts.
+
+            // Use a fresh scheduler that runs through start() to populate _nextCycleAtMs
+            const deps2 = createMockDeps({
+                config: deps.config,
+            });
+            deps2.runPipeline = vi.fn().mockResolvedValue(mockPipelineResult({ success: false }));
+            const s2 = new Scheduler(deps2);
+            s2.setMaxListeners(20);
+            await s2.start(); // failures=1
+            await vi.advanceTimersByTimeAsync(30_000); // backoff 30s → cycle 2 (failures=2)
+            await vi.advanceTimersByTimeAsync(60_000); // backoff 60s → cycle 3 (failures=3)
+            const status = s2.getStatus();
+            expect(status.consecutiveFailures).toBe(3);
+            // Next delay = 30s * 2^2 = 120000ms
+            expect(status.nextCycleDelayMs).toBeGreaterThan(110_000);
+            expect(status.nextCycleDelayMs).toBeLessThanOrEqual(120_000);
+            expect(status.health).toBe("backoff");
+            await s2.stop();
+        });
+
+        it("success after backoff resets failure counter and uses interval", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 5,
+                    min_cycle_interval_seconds: 0,
+                    cycle_timeout_minutes: 60,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 10,
+                    backoff_max_seconds: 60,
+                    hard_pause_failures: 50,
+                    adapter: "file",
+                },
+            });
+            // First two cycles fail, third succeeds.
+            deps.runPipeline = vi.fn()
+                .mockResolvedValueOnce(mockPipelineResult({ success: false }))
+                .mockResolvedValueOnce(mockPipelineResult({ success: false }))
+                .mockResolvedValueOnce(mockPipelineResult({ success: true }));
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            await s.start(); // cycle 1, fail, failures=1
+            await vi.advanceTimersByTimeAsync(10_000); // backoff 10s → cycle 2, fail, failures=2
+            await vi.advanceTimersByTimeAsync(20_000); // backoff 20s → cycle 3, success
+            const status = s.getStatus();
+            expect(status.consecutiveFailures).toBe(0);
+            expect(status.health).toBe("healthy");
+            expect(status.nextCycleDelayMs).toBeGreaterThanOrEqual(5 * 60_000 - 10);
+            await s.stop();
+        });
+
+        it("hard pause at hard_pause_failures threshold", async () => {
+            const deps = createMockDeps({
+                config: {
+                    enabled: true,
+                    interval_minutes: 30,
+                    min_cycle_interval_seconds: 0,
+                    cycle_timeout_minutes: 60,
+                    max_consecutive_failures: 3,
+                    backoff_base_seconds: 30,
+                    backoff_max_seconds: 1800,
+                    hard_pause_failures: 5,
+                    adapter: "file",
+                },
+            });
+            deps.runPipeline = vi.fn().mockResolvedValue(mockPipelineResult({ success: false }));
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            for (let i = 0; i < 5; i++) {
+                await s.trigger();
+            }
+            expect(s.getStatus().state).toBe("paused");
+            expect(s.getStatus().consecutiveFailures).toBe(5);
+        });
+    });
+
+    // ══════════════════════════════════════════════════════════
+    // Group 11: Readiness gate (waiting_for_setup)
+    // ══════════════════════════════════════════════════════════
+
+    describe("readiness gate", () => {
+        it("start() with no platform → waiting_for_setup, no cycle runs", async () => {
+            const deps = createMockDeps({ credentials: mockCredentials("not_configured") });
+            const s = new Scheduler(deps);
+            s.setMaxListeners(20);
+            await s.start();
+            expect(s.getStatus().state).toBe("waiting_for_setup");
+            expect(deps.runPipeline).not.toHaveBeenCalled();
+        });
+
+        it("notifyConnectionChanged → waiting_for_setup → running on connect", async () => {
+            vi.useFakeTimers();
+            try {
+                const creds = mockCredentials("not_configured");
+                const deps = createMockDeps({ credentials: creds });
+                const s = new Scheduler(deps);
+                s.setMaxListeners(20);
+                await s.start();
+                expect(s.getStatus().state).toBe("waiting_for_setup");
+
+                // Flip credentials to active
+                (creds.getStatus as ReturnType<typeof vi.fn>).mockReturnValue("active");
+                s.notifyConnectionChanged();
+
+                expect(s.getStatus().state).toBe("running");
+                // Drain the macrotask queue so the chained setTimeout fires.
+                await vi.advanceTimersByTimeAsync(30 * 60 * 1000);
+                expect(deps.runPipeline).toHaveBeenCalled();
+                await s.stop();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it("notifyConnectionChanged → running → waiting_for_setup on disconnect", async () => {
+            vi.useFakeTimers();
+            try {
+                const creds = mockCredentials("active");
+                const deps = createMockDeps({ credentials: creds });
+                const s = new Scheduler(deps);
+                s.setMaxListeners(20);
+                await s.start();
+                expect(s.getStatus().state).toBe("running");
+                const callsBefore = (deps.runPipeline as ReturnType<typeof vi.fn>).mock.calls.length;
+
+                // Flip credentials to expired and notify
+                (creds.getStatus as ReturnType<typeof vi.fn>).mockReturnValue("expired");
+                s.notifyConnectionChanged();
+
+                expect(s.getStatus().state).toBe("waiting_for_setup");
+                // Audit the disconnect reason
+                expect(deps.audit.log).toHaveBeenCalledWith(
+                    "system", "scheduler_waiting_for_setup", "scheduler",
+                    expect.objectContaining({ reason: "disconnected" }),
+                );
+                // No further cycles should fire
+                await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+                expect((deps.runPipeline as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callsBefore);
+            } finally {
+                vi.useRealTimers();
+            }
         });
     });
 });

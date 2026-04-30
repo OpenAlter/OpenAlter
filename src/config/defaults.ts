@@ -41,8 +41,13 @@ export const DEFAULT_OPERATOR_CONFIG: OperatorConfig = {
     },
     scheduler: {
         enabled: true,
-        interval_minutes: 30,
+        interval_minutes: 0,
+        min_cycle_interval_seconds: 60,
+        cycle_timeout_minutes: 60,
         max_consecutive_failures: 3,
+        backoff_base_seconds: 30,
+        backoff_max_seconds: 1800,
+        hard_pause_failures: 50,
         adapter: "docker",
     },
     scraper: {

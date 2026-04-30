@@ -109,6 +109,8 @@ export interface L1Dependencies {
     ollama: OllamaClient;
     /** Audit Logger — for logging filter decisions and errors */
     auditLogger: AuditLogger;
+    /** Optional cycle-level abort signal forwarded into ollama.embed calls. */
+    signal?: AbortSignal;
 }
 
 /** Why a post was filtered at L1 */
@@ -264,12 +266,16 @@ export async function generateEmbedding(
     model: string,
     ollama: OllamaClient,
     auditLogger: AuditLogger,
+    signal?: AbortSignal,
 ): Promise<Float32Array | null> {
     try {
-        const vector = await ollama.embed({
-            model,
-            input: post.content.text,
-        });
+        const vector = await ollama.embed(
+            {
+                model,
+                input: post.content.text,
+            },
+            { signal },
+        );
         return vector; // Already Float32Array from OllamaClient
     } catch (error) {
         // FAIL-OPEN: embedding failure → post passes L1, log error
@@ -487,6 +493,7 @@ export async function filterL1(
             config.embeddingModel,
             deps.ollama,
             deps.auditLogger,
+            deps.signal,
         );
         if (vector !== null) {
             embeddings.set(post.id, vector);

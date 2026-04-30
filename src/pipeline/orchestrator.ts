@@ -83,10 +83,17 @@ export interface PipelineDependencies {
     db: DatabaseManager;
     /** AuditLogger — for cycle-level audit logging */
     auditLogger: AuditLogger;
-    /** Shell 13: Optional callback to send IPC command to active scraper session */
+    /** Optional callback to send IPC command to active scraper session */
     sendCommand?: (data: string) => void;
     /** Optional media download queue. Mode is read from queue.cfg; orchestrator only enqueues. */
     mediaQueue?: MediaDownloadQueue;
+    /**
+     * Optional cycle-level abort signal. When the scheduler's cycle timeout
+     * fires, this signal aborts in-flight ollama calls so they don't keep
+     * running into the next cycle. Stage modules forward this signal into
+     * their ollama.chat / ollama.embed / ollama.unloadModel calls.
+     */
+    signal?: AbortSignal;
 }
 
 /** Result of a single pipeline cycle */
@@ -396,7 +403,12 @@ export async function runCycle(
     posts: NormalizedPost[],
     config: PipelineConfig,
     deps: PipelineDependencies,
+    options?: { signal?: AbortSignal },
 ): Promise<CycleResult> {
+    // Make the signal available to stage modules via deps.
+    if (options?.signal) {
+        deps = { ...deps, signal: options.signal };
+    }
     const startTime = Date.now();
     let l1Result: L1FilterResult | null = null;
     let l2Result: L2ProcessorResult | null = null;
@@ -449,6 +461,7 @@ export async function runCycle(
             db: deps.db,
             ollama: deps.ollama,
             auditLogger: deps.auditLogger,
+            signal: deps.signal,
         });
 
         // ── Step 6: Update filter_results for L1 ─────────
@@ -496,7 +509,7 @@ export async function runCycle(
         }
 
         // ── Step 7: Unload embedding model ────────────────
-        await deps.ollama.unloadModel(config.l1.embeddingModel);
+        await deps.ollama.unloadModel(config.l1.embeddingModel, { signal: deps.signal });
 
         // ── Step 8a: Fetch retryables (stuck L2/L3 failures from prior cycles) ──
         // Already passed L1 (l1_passed=1) — bypass L1 and INSERT entirely.
@@ -570,6 +583,7 @@ export async function runCycle(
             ollama: deps.ollama,
             db: deps.db,
             auditLogger: deps.auditLogger,
+            signal: deps.signal,
         });
 
         // ── Step 10: VRAM swap delay ──────────────────────
@@ -608,6 +622,7 @@ export async function runCycle(
             db: deps.db,
             auditLogger: deps.auditLogger,
             mediaQueue: deps.mediaQueue,
+            signal: deps.signal,
         });
 
         // Shell 10: Log L3 rejections to quarantine_log

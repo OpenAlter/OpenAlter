@@ -275,7 +275,7 @@ describe("L3 Processor", () => {
 
         await processL3([post], defaultInterests, config, deps);
 
-        expect(deps.ollama.unloadModel).toHaveBeenCalledWith("qwen2.5:latest");
+        expect(deps.ollama.unloadModel).toHaveBeenCalledWith("qwen2.5:latest", { signal: undefined });
     });
 
     // ── TB-13 ──────────────────────────────────────────────────

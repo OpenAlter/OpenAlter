@@ -25,7 +25,7 @@ export class StdinAdapter implements ScraperAdapter {
      */
     constructor(private readonly readFn?: () => Promise<string>) { }
 
-    async scrape(): Promise<ScraperResult> {
+    async scrape(_options?: { signal?: AbortSignal }): Promise<ScraperResult> {
         const now = new Date().toISOString();
 
         if (this.consumed) {
