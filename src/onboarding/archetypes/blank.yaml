@@ -1,17 +1,58 @@
-# SPDX-FileCopyrightText: 2026 The OpenAlter Authors
+# OpenAlter — Path A target (Skip setup, fine-tune later)
 #
-# SPDX-License-Identifier: Apache-2.0
+# This file is used when the operator chooses "Skip setup" during onboarding.
+# It is also used as the fallback default when no archetype is selected.
+#
+# Design intent: NOT empty. A truly empty config produces a feed full of
+# engagement bait, follow-for-follow chains, and rage-bait — which makes
+# OpenAlter look broken on day one. Instead, "blank" applies a universal
+# anti-slop baseline that nobody wants in their feed regardless of topic
+# preferences. Topics and sources stay empty so the operator's Interest
+# Profile (RAG) learns from thumbs up/down without a topic prior.
+#
+# Operators who want a truly raw feed can clear blocked_patterns and
+# anti_preferences manually via /filters after onboarding completes.
 
 id: blank
-display_name: Start Blank
-icon: "📝"
-description: |
-  No preset topics or filters. Walk through every step with empty defaults
-  and fill in what matters to you. Takes longer but yields a profile shaped
-  entirely by you, not an archetype.
+display_name: Skip setup
+icon: "→"
+description: "Start with a minimal anti-slop baseline. Fine-tune later by adding topics, sources, and filters in /filters."
 persona: ""
+
+# No topics — Interest Profile learns from explicit thumbs up/down feedback.
+# Operators can add topics anytime in /filters → Interests.
 topics: []
-anti_preferences: []
+
+# Anti-preferences sent to L2 categorizer as additional filter context.
+# These are universal slop patterns: things essentially nobody opens
+# X to read. Free-string list (not L2 enum overrides) — see L2 prompt
+# in src/llm/sanitizer.ts.
+anti_preferences:
+  - "engagement bait"
+  - "generic productivity tips"
+  - "crypto pump and dump"
+  - "celebrity gossip"
+  - "AI-generated thread spam"
+  - "rage-bait political dunks"
+  - "reply-guy quote tweets"
+  - "low-effort meme reposts"
+  - "follower-growth hacks"
+  - "vague self-help platitudes"
+
+# Suggested sources stay empty in Path A. The operator must add 5-10
+# sources during the mandatory Sources step (per spec: empty source list
+# = empty feed = day-one fail). Sources step copy: "Add 5–10 sources,
+# or skip for now" — skip allowed but warned.
 preferred_sources: []
-blocked_patterns: []
+
+# L1 muted_keywords — hard substring blocks. Capped at 5 per archetype
+# schema. These are exact spam phrases that almost never appear in
+# legitimate posts.
+blocked_patterns:
+  - "follow for follow"
+  - "follow back"
+  - "🚀🚀🚀"
+  - "like and retweet if"
+  - "this changed my life"
+
 tone: mixed

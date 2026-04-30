@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Shell 12 — Credentials Panel Component
+ * Credentials Panel Component
  *
  * Displays credential status overview with actions.
  * INVARIANT: NEVER displays credential values — not even masked.

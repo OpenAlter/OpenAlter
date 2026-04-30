@@ -3,21 +3,31 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Shell 17 — Onboarding applier.
+ * Onboarding applier.
  *
  * Writes a ResolvedProfile into:
  *   - operator.yaml: identity.name, identity.self_description,
  *                    identity.values.communication (tone-derived, set-merged),
- *                    onboarding.completed_at, onboarding.archetype_id
+ *                    identity.values.epistemic (epistemic_seeds, set-merged),
+ *                    onboarding.completed_at, onboarding.archetype_ids,
+ *                    onboarding.archetype_id (legacy mirror), onboarding.path
  *   - filters.yaml : layer1.muted_keywords, layer2.categories.filter_out,
  *                    layer3.interests (set-merge / upsert)
- *   - DB           : source_priorities rows + onboarding_seeds tracking rows
+ *   - DB           : source_priorities rows + onboarding_seeds tracking rows.
+ *                    Seed rows are tagged against archetype_ids[0] (the
+ *                    primary). The seeds table has UNIQUE(kind, key) so a
+ *                    single (kind, key) tuple can only carry one archetype
+ *                    tag — multi-category profiles share the primary tag.
+ *                    Reset's wipe_seeds iterates the full archetype_ids
+ *                    array; secondary IDs return zero rows but the iteration
+ *                    is harmless.
  *
- * Atomicity strategy (R-1 of the plan):
+ * Atomicity strategy:
  *   Step 1  — update operator.yaml with identity fields (NO completed flag yet)
  *   Step 2  — update filters.yaml with merged seed rules
  *   Step 3  — DB TRANSACTION: upsert source_priorities + insert onboarding_seeds
- *   Step 4  — update operator.yaml to set onboarding.completed_at + archetype_id
+ *   Step 4  — update operator.yaml to set onboarding.completed_at +
+ *             archetype_ids + archetype_id + path
  *   Step 5  — (no-op; ValuesEngine fires via the M1.5 listener on step 1 + 4)
  *
  * Failure rollback:
@@ -99,8 +109,13 @@ export async function applyOnboarding(
 
     // ── Pre-checks ────────────────────────────────────────────────────────
 
-    audit.log("operator", "onboarding.started", profile.archetype_id, {
-        archetype_id: profile.archetype_id,
+    const archetypeIds = profile.archetype_ids;
+    const primaryArchetypeId = archetypeIds[0];
+    const archetypeIdsLabel = archetypeIds.join(",");
+
+    audit.log("operator", "onboarding.started", primaryArchetypeId, {
+        archetype_ids: archetypeIds,
+        path: profile.path ?? null,
     });
 
     // Persona scrub: counts injection hits for telemetry; the ValuesEngine
@@ -132,6 +147,18 @@ export async function applyOnboarding(
         const toneValues = toneToCommunicationValues(profile.tone);
         const merged = mergeStringSet(op.identity.values.communication, toneValues);
         op.identity.values.communication = merged.result.slice(0, 10);
+
+        // Path B: red_flags arrive as epistemic_seeds, route into
+        // identity.values.epistemic via the same Values Engine seed path.
+        // ValuesConfigSchema caps epistemic at 10 entries.
+        const epistemicSeeds = profile.epistemic_seeds ?? [];
+        if (epistemicSeeds.length > 0) {
+            const epistemicMerged = mergeStringSet(
+                op.identity.values.epistemic,
+                epistemicSeeds,
+            );
+            op.identity.values.epistemic = epistemicMerged.result.slice(0, 10);
+        }
         return op;
     });
 
@@ -186,19 +213,39 @@ export async function applyOnboarding(
     try {
         const rawDb = db.getRawDb();
         const tx = rawDb.transaction(() => {
+            // Seeds are tagged against the primary archetype_id only —
+            // UNIQUE(kind, key) on onboarding_seeds means one (kind, key)
+            // can carry only one archetype tag. Reset's wipe_seeds iterates
+            // the full archetype_ids array but only the primary returns rows.
             for (const src of profile.preferred_sources) {
                 const id = db.upsertSourcePriority(src);
                 sourceIdsInserted.push(id);
-                db.insertOnboardingSeed("source_priority", String(id), profile.archetype_id);
+                db.insertOnboardingSeed(
+                    "source_priority",
+                    String(id),
+                    primaryArchetypeId,
+                );
             }
             for (const kw of mutedKeywordsAdded) {
-                db.insertOnboardingSeed("l1_muted_keyword", kw, profile.archetype_id);
+                db.insertOnboardingSeed(
+                    "l1_muted_keyword",
+                    kw,
+                    primaryArchetypeId,
+                );
             }
             for (const cat of filterOutAdded) {
-                db.insertOnboardingSeed("l2_filter_out_category", cat, profile.archetype_id);
+                db.insertOnboardingSeed(
+                    "l2_filter_out_category",
+                    cat,
+                    primaryArchetypeId,
+                );
             }
             for (const key of interestsUpserted) {
-                db.insertOnboardingSeed("l3_interest_key", key, profile.archetype_id);
+                db.insertOnboardingSeed(
+                    "l3_interest_key",
+                    key,
+                    primaryArchetypeId,
+                );
             }
         });
         tx();
@@ -225,7 +272,9 @@ export async function applyOnboarding(
     const step4 = await configManager.update("operator", (draft) => {
         const op = draft as OperatorConfig;
         op.onboarding.completed_at = new Date().toISOString();
-        op.onboarding.archetype_id = profile.archetype_id;
+        op.onboarding.archetype_ids = archetypeIds;
+        op.onboarding.archetype_id = primaryArchetypeId;
+        op.onboarding.path = profile.path ?? null;
         return op;
     });
 
@@ -250,8 +299,9 @@ export async function applyOnboarding(
 
     const operatorBackupTs2 = await mostRecentBackupTimestamp(configManager, "operator");
 
-    audit.log("operator", "onboarding.completed", profile.archetype_id, {
-        archetype_id: profile.archetype_id,
+    audit.log("operator", "onboarding.completed", archetypeIdsLabel, {
+        archetype_ids: archetypeIds,
+        path: profile.path ?? null,
         seeded_counts: seededCounts,
         pii_warnings_count: piiWarnings.length,
         values_validator_rejections: rejectionsCount,
@@ -273,36 +323,43 @@ export async function applyOnboarding(
 }
 
 /**
- * Surgical wipe — deletes every filter/DB row tagged to an archetype, then
- * clears the completion flag. Manual edits (rows without an onboarding_seed
- * pointer) are preserved.
+ * Surgical wipe — deletes every filter/DB row tagged to any of the given
+ * archetypes, then clears the completion flag. Manual edits (rows without
+ * an onboarding_seed pointer) are preserved.
+ *
+ * Multi-category profiles store seeds tagged with every archetype_id in the
+ * apply call; this function de-duplicates wipe targets across all IDs so the
+ * caller doesn't see double-counting on overlapping seeds.
  *
  * Called by POST /onboarding/reset?wipe_seeds=true.
  */
 export async function resetOnboarding(
-    archetypeId: string | null,
+    archetypeIds: string[],
     wipeSeeds: boolean,
     deps: ApplierDeps,
 ): Promise<{ ok: true; wiped_counts?: Record<string, number> }> {
     const { configManager, db, audit } = deps;
+    const archetypeIdsLabel =
+        archetypeIds.length > 0 ? archetypeIds.join(",") : "unknown";
 
     // Always clear the flag — that's the minimum reset
     await configManager.update("operator", (draft) => {
         const op = draft as OperatorConfig;
         op.onboarding.completed_at = null;
+        op.onboarding.archetype_ids = [];
         op.onboarding.archetype_id = null;
+        op.onboarding.path = null;
         return op;
     });
 
-    if (!wipeSeeds || archetypeId == null) {
-        audit.log("operator", "onboarding.reset", archetypeId ?? "unknown", {
-            prev_archetype_id: archetypeId,
+    if (!wipeSeeds || archetypeIds.length === 0) {
+        audit.log("operator", "onboarding.reset", archetypeIdsLabel, {
+            prev_archetype_ids: archetypeIds,
             wipe_seeds: wipeSeeds,
         });
         return { ok: true };
     }
 
-    const seeds = db.getOnboardingSeedsByArchetype(archetypeId);
     const wipedCounts: Record<string, number> = {
         l1_muted_keyword: 0,
         l2_filter_out_category: 0,
@@ -313,22 +370,25 @@ export async function resetOnboarding(
     const keywordsToRemove = new Set<string>();
     const categoriesToRemove = new Set<string>();
     const interestsToRemove = new Set<string>();
-    const sourceIdsToDelete: number[] = [];
+    const sourceIdsToDelete = new Set<number>();
 
-    for (const seed of seeds) {
-        switch (seed.kind) {
-            case "l1_muted_keyword":
-                keywordsToRemove.add(seed.key);
-                break;
-            case "l2_filter_out_category":
-                categoriesToRemove.add(seed.key);
-                break;
-            case "l3_interest_key":
-                interestsToRemove.add(seed.key);
-                break;
-            case "source_priority":
-                sourceIdsToDelete.push(Number(seed.key));
-                break;
+    for (const aid of archetypeIds) {
+        const seeds = db.getOnboardingSeedsByArchetype(aid);
+        for (const seed of seeds) {
+            switch (seed.kind) {
+                case "l1_muted_keyword":
+                    keywordsToRemove.add(seed.key);
+                    break;
+                case "l2_filter_out_category":
+                    categoriesToRemove.add(seed.key);
+                    break;
+                case "l3_interest_key":
+                    interestsToRemove.add(seed.key);
+                    break;
+                case "source_priority":
+                    sourceIdsToDelete.add(Number(seed.key));
+                    break;
+            }
         }
     }
 
@@ -355,10 +415,12 @@ export async function resetOnboarding(
         }
     }
 
-    db.deleteOnboardingSeedsByArchetype(archetypeId);
+    for (const aid of archetypeIds) {
+        db.deleteOnboardingSeedsByArchetype(aid);
+    }
 
-    audit.log("operator", "onboarding.reset", archetypeId, {
-        prev_archetype_id: archetypeId,
+    audit.log("operator", "onboarding.reset", archetypeIdsLabel, {
+        prev_archetype_ids: archetypeIds,
         wipe_seeds: true,
         wiped_counts: wipedCounts,
     });

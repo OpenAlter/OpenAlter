@@ -137,7 +137,7 @@ function readFilters(configDir: string): FiltersConfig {
 }
 
 const VALID_PROFILE: ResolvedProfile = {
-    archetype_id: "tech-researcher",
+    archetype_ids: ["technology"],
     identity_name: "Alex",
     self_description: "Engineer focused on distributed systems.",
     topics: [
@@ -185,7 +185,7 @@ describe("GET /api/v1/onboarding/archetypes", () => {
         expect(Array.isArray(res.body.archetypes)).toBe(true);
         expect(res.body.archetypes.length).toBeGreaterThan(0);
         const ids = res.body.archetypes.map((a: { id: string }) => a.id);
-        expect(ids).toContain("tech-researcher");
+        expect(ids).toContain("technology");
         expect(ids).toContain("blank");
     });
 
@@ -214,7 +214,7 @@ describe("POST /api/v1/onboarding/apply", () => {
 
     it("400 on unknown archetype_id", async () => {
         const res = await authed(h.app, "post", "/api/v1/onboarding/apply")
-            .send({ ...VALID_PROFILE, archetype_id: "not-a-real-one" });
+            .send({ ...VALID_PROFILE, archetype_ids: ["not-a-real-one"] });
         expect(res.status).toBe(400);
     });
 
@@ -232,14 +232,14 @@ describe("POST /api/v1/onboarding/apply", () => {
 
         const op = readOperator(h.configDir);
         expect(op.identity.name).toBe("Alex");
-        expect(op.onboarding?.archetype_id).toBe("tech-researcher");
+        expect(op.onboarding?.archetype_id).toBe("technology");
         expect(op.onboarding?.completed_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
         const f = readFilters(h.configDir);
         expect(f.layer1.muted_keywords).toContain("follow for follow");
         expect(f.layer3.interests["distributed-systems"]).toBeDefined();
 
-        const seeds = h.db.getOnboardingSeedsByArchetype("tech-researcher");
+        const seeds = h.db.getOnboardingSeedsByArchetype("technology");
         expect(seeds.length).toBe(4);
     });
 
@@ -262,7 +262,7 @@ describe("POST /api/v1/onboarding/apply", () => {
             .send(VALID_PROFILE);
         expect(r2.status).toBe(200);
         // No duplicate seeds
-        const seeds = h.db.getOnboardingSeedsByArchetype("tech-researcher");
+        const seeds = h.db.getOnboardingSeedsByArchetype("technology");
         expect(seeds.length).toBe(4);
         // No duplicate muted keyword
         const f = readFilters(h.configDir);
@@ -289,7 +289,7 @@ describe("POST /api/v1/onboarding/reset", () => {
         expect(f.layer1.muted_keywords).toContain("follow for follow");
         expect(f.layer3.interests["distributed-systems"]).toBeDefined();
 
-        const seeds = h.db.getOnboardingSeedsByArchetype("tech-researcher");
+        const seeds = h.db.getOnboardingSeedsByArchetype("technology");
         expect(seeds.length).toBe(4);
     });
 
@@ -312,7 +312,7 @@ describe("POST /api/v1/onboarding/reset", () => {
         expect(f.layer1.muted_keywords).not.toContain("follow for follow");
         expect(f.layer3.interests["distributed-systems"]).toBeUndefined();
 
-        const seeds = h.db.getOnboardingSeedsByArchetype("tech-researcher");
+        const seeds = h.db.getOnboardingSeedsByArchetype("technology");
         expect(seeds.length).toBe(0);
     });
 
@@ -321,7 +321,7 @@ describe("POST /api/v1/onboarding/reset", () => {
         const res = await authed(h.app, "post", "/api/v1/onboarding/reset")
             .send({ wipe_seeds: true });
         expect(res.status).toBe(200);
-        const seeds = h.db.getOnboardingSeedsByArchetype("tech-researcher");
+        const seeds = h.db.getOnboardingSeedsByArchetype("technology");
         expect(seeds.length).toBe(0);
     });
 

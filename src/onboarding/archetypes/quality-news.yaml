@@ -1,0 +1,410 @@
+# OpenAlter — Quality News & Media category
+#
+# Source taxonomy: Global media ecosystem analysis — newswires, Anglo-American
+# dailies, Continental European press, Asia/Global South, Czech/Slovak, IFCN
+# fact-checkers, EFCSN signatories, public broadcasters, investigative
+# networks, thematic newsrooms, media analytics.
+#
+# Schema constraints: max 12 topics, max 20 keywords per topic, max 10
+# anti_preferences, max 10 preferred_sources, max 5 blocked_patterns.
+#
+# Design: this category curates *journalism about journalism* alongside
+# major outlets — i.e. press freedom, media analytics, fact-checking
+# infrastructure. Czech/Slovak gets its own topic for primary persona.
+
+id: quality-news
+display_name: Quality News & Media
+icon: "📰"
+description: "Institutional journalism, investigative networks, fact-checking, and public-service broadcasting — IFCN/EFCSN-grade verification, not hyper-partisan rage farms or AI content slop."
+persona: "I follow news from outlets that maintain editorial standards, separate news from opinion, and correct mistakes openly. I want fact-checking, investigative consortiums, and public-service broadcasters — not RT/Sputnik, OAN/Breitbart, or AI-generated 'local news' farms."
+
+topics:
+  - id: global-newswires
+    description: "Wire services that supply the world's verified raw reporting — Reuters, AP, AFP, Bloomberg, EFE, DPA, plus national independent agencies."
+    weight: 0.7
+    keywords:
+      - Reuters
+      - Associated Press
+      - Agence France-Presse
+      - Bloomberg News
+      - EFE
+      - Deutsche Presse-Agentur
+      - Kyodo News
+      - PA Media
+      - Belga
+      - APA Austria Press Agency
+      - PAP
+      - ČTK
+      - Ritzau
+      - TT News Agency
+      - STT
+      - NTB
+      - PTI
+      - AAP
+      - Canadian Press
+      - Yonhap
+
+  - id: anglo-american-press
+    description: "Legacy newspapers of record and digital natives in the US/UK — NYT, WaPo, WSJ, Atlantic, FT, Guardian, Economist, Politico, Axios, ProPublica."
+    weight: 0.7
+    keywords:
+      - The New York Times
+      - The Washington Post
+      - The Wall Street Journal
+      - The Atlantic
+      - The New Yorker
+      - The Economist
+      - Financial Times
+      - The Guardian
+      - The Independent
+      - Axios
+      - Politico
+      - ProPublica
+      - Los Angeles Times
+      - The Globe and Mail
+      - Toronto Star
+      - The Sydney Morning Herald
+      - Reuters Institute
+      - Nieman Lab
+      - Columbia Journalism Review
+      - Foreign Affairs
+
+  - id: european-continental-press
+    description: "Newspapers of record across continental Europe — Le Monde, Der Spiegel, FAZ, Süddeutsche, El País, Corriere, NRC, NZZ, Mediapart."
+    weight: 0.6
+    keywords:
+      - Le Monde
+      - Le Figaro
+      - Libération
+      - Mediapart
+      - Der Spiegel
+      - Frankfurter Allgemeine
+      - Süddeutsche Zeitung
+      - Die Zeit
+      - El País
+      - El Mundo
+      - Corriere della Sera
+      - La Repubblica
+      - Il Sole 24 Ore
+      - NRC Handelsblad
+      - De Volkskrant
+      - Le Soir
+      - De Standaard
+      - Politiken
+      - Helsingin Sanomat
+      - Neue Zürcher Zeitung
+
+  - id: czech-slovak-media
+    description: "Czech and Slovak journalism — public broadcasters, independent subscriber-funded dailies, investigative outlets, business and analytical media."
+    weight: 0.8
+    keywords:
+      - Česká televize
+      - Český rozhlas
+      - iROZHLAS
+      - Seznam Zprávy
+      - Deník N
+      - Hospodářské noviny
+      - Respekt
+      - Aktuálně.cz
+      - E15
+      - Investigace.cz
+      - Reportér Magazín
+      - Voxpot
+      - Forum 24
+      - Echo24
+      - Denník N
+      - SME
+      - Týždeň
+      - Aktuality.sk
+      - ICJK Kuciak
+      - Postoj
+
+  - id: investigative-networks
+    description: "Cross-border investigative consortiums and non-profits — ICIJ, OCCRP, Bellingcat, ProPublica, BIRN, Direkt36, amaBhungane, Correctiv."
+    weight: 0.8
+    keywords:
+      - ICIJ
+      - OCCRP
+      - Bellingcat
+      - ProPublica
+      - Marshall Project
+      - Center for Public Integrity
+      - BIRN
+      - RISE Project
+      - Direkt36
+      - amaBhungane
+      - Agência Pública
+      - OjoPúblico
+      - Armando.info
+      - El Faro
+      - IDL-Reporteros
+      - Correctiv
+      - Follow the Money
+      - Investigate Europe
+      - Panama Papers
+      - Pandora Papers
+
+  - id: fact-checking-organizations
+    description: "IFCN/EFCSN-signatory fact-checkers — independent verification with auditable methodology, not partisan rebuttal sites."
+    weight: 0.8
+    keywords:
+      - IFCN
+      - EFCSN
+      - Snopes
+      - PolitiFact
+      - FactCheck.org
+      - AFP Fact Check
+      - Reuters Fact Check
+      - Lead Stories
+      - Demagog.cz
+      - Demagog.sk
+      - Manipulátoři.cz
+      - Africa Check
+      - Chequeado
+      - Lupa
+      - Full Fact
+      - Maldita.es
+      - Newtral
+      - Pagella Politica
+      - Logically Facts
+      - Science Feedback
+
+  - id: public-service-broadcasting
+    description: "Statutory public broadcasters with impartiality mandates — BBC, NPR, PBS, ARD, ZDF, France Télévisions, NRK, SVT, Yle, Suspilne."
+    weight: 0.8
+    keywords:
+      - BBC News
+      - NPR
+      - PBS NewsHour
+      - CBC News
+      - ABC News Australia
+      - Channel 4 News
+      - ARD
+      - ZDF
+      - France Télévisions
+      - Radio France
+      - RAI
+      - RTVE
+      - SVT
+      - Sveriges Radio
+      - NRK
+      - Danmarks Radio
+      - Yle
+      - VRT
+      - RTÉ
+      - Suspilne
+
+  - id: thematic-science-tech-journalism
+    description: "Specialist science and tech journalism — Nature News, Quanta, Wired, MIT Tech Review, Ars Technica, STAT News, Scientific American."
+    weight: 0.6
+    keywords:
+      - Nature News
+      - Science News
+      - Quanta Magazine
+      - MIT Technology Review
+      - Wired
+      - Ars Technica
+      - STAT News
+      - Scientific American
+      - The Verge
+      - TechCrunch
+      - IEEE Spectrum
+      - The Athletic
+      - L'Équipe
+      - Kicker
+      - ESPN investigative
+      - Foreign Affairs
+      - The Atlantic science
+      - New Scientist
+      - Vox
+      - The Intercept
+
+  - id: financial-business-journalism
+    description: "Premier business and finance journalism — Bloomberg, FT, Economist, WSJ, Barron's, PitchBook, Nikkei, regional business dailies."
+    weight: 0.6
+    keywords:
+      - Bloomberg
+      - Financial Times
+      - The Economist
+      - Wall Street Journal
+      - Barron's
+      - Forbes
+      - Fortune
+      - Reuters business
+      - PitchBook
+      - CNBC
+      - Morningstar
+      - Nikkei
+      - DealBook
+      - Axios Pro
+      - Les Échos
+      - Handelsblatt
+      - Il Sole 24 Ore
+      - Mediář
+      - Patria.cz
+      - Investicniweb.cz
+
+  - id: global-south-quality-press
+    description: "High-standard journalism from Asia, Africa, and Latin America — Caixin, The Hindu, Daily Maverick, Folha, Clarín, El Tiempo, Animal Político."
+    weight: 0.5
+    keywords:
+      - NHK
+      - Asahi Shimbun
+      - The Hindu
+      - Times of India
+      - Indian Express
+      - Caixin
+      - Al Jazeera English
+      - Haaretz
+      - Daily Maverick
+      - Mail and Guardian
+      - The Continent Africa
+      - News24
+      - The Guardian Nigeria
+      - Clarín
+      - La Nación
+      - Folha de S.Paulo
+      - O Globo
+      - El Tiempo
+      - Animal Político
+      - CIPER
+
+  - id: media-research-press-freedom
+    description: "Press freedom monitoring and media research — RSF, CPJ, IFEX, Reuters Institute Digital News Report, Poynter, Pew, Nieman Lab."
+    weight: 0.6
+    keywords:
+      - Reporters Without Borders
+      - Committee to Protect Journalists
+      - IFEX
+      - Reuters Institute
+      - Digital News Report
+      - Poynter Institute
+      - Pew Research Center
+      - Nieman Lab
+      - Columbia Journalism Review
+      - Press Freedom Index
+      - NewsGuard
+      - GIJN
+      - European Journalism Centre
+      - Journalism Trust Initiative
+      - Center for Cooperative Media
+      - Mediář.cz
+      - Newton Media
+      - Hatefree Culture
+      - Media Bias Fact Check
+      - SafeJournalists
+
+  - id: broadcast-audio-news
+    description: "Quality broadcast and audio journalism — global radio networks, podcasts with newsroom rigor, documentary-grade audio reporting."
+    weight: 0.5
+    keywords:
+      - BBC World Service
+      - NPR
+      - The Daily NYT
+      - The Economist Radio
+      - FT News Briefing
+      - PBS NewsHour
+      - Frontline PBS
+      - This American Life
+      - Reveal CIR
+      - More Or Less BBC
+      - Radiolab
+      - The Indicator NPR
+      - Český rozhlas Plus
+      - Český rozhlas Radiožurnál
+      - DR Sound
+      - Sveriges Radio Ekot
+      - SRF News
+      - Deutschlandfunk
+      - France Inter
+      - Radio New Zealand
+
+# Anti-preferences — VALUE DECISIONS. Targets state propaganda, conspiracy
+# aggregators, hyper-partisan rage networks, AI content farms, and tabloid
+# sensationalism. These align with the "Vyloučené" exclusion matrix from
+# the source taxonomy.
+anti_preferences:
+  - "Russian state media and disinformation (RT, Sputnik, TASS)"
+  - "Czech disinformation portals (Aeronet, AC24, Sputnik CZ, Protiproud)"
+  - "conspiracy theory aggregators (InfoWars, Zero Hedge, Gateway Pundit)"
+  - "hyper-partisan rage networks (OAN, Newsmax, Breitbart)"
+  - "AI-generated content farms and 'pink slime' fake local news"
+  - "tabloid celebrity gossip and checkbook journalism"
+  - "'mainstream media is lying' framing without specific evidence"
+  - "single-source viral misinformation and unverified breaking claims"
+  - "engagement-bait outrage headlines without substance"
+  - "sponsored content and advertorials presented as news"
+
+# Preferred sources — high-signal X handles for institutional journalism.
+preferred_sources:
+  - platform: x
+    source_type: account
+    source_id: Reuters
+    name: "Reuters"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: AP
+    name: "Associated Press"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: AFP
+    name: "Agence France-Presse"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: nytimes
+    name: "The New York Times"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: FT
+    name: "Financial Times"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: TheEconomist
+    name: "The Economist"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: BBCWorld
+    name: "BBC News (World)"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: ICIJorg
+    name: "ICIJ"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: propublica
+    name: "ProPublica"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: SeznamZpravy
+    name: "Seznam Zprávy"
+    priority: high
+    boost: 0.15
+
+# L1 hard blocks — exact substring phrases signaling tabloid clickbait
+# or rage-farming framing.
+blocked_patterns:
+  - "you won't believe what"
+  - "shocking truth revealed"
+  - "MSM won't tell you"
+  - "broke the internet"
+  - "leaves nothing to the imagination"
+
+tone: serious

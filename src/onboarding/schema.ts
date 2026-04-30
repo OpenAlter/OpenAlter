@@ -62,15 +62,41 @@ export type Archetype = z.infer<typeof ArchetypeSchema>;
 // ---------------------------------------------------------------------------
 
 export const ResolvedProfileSchema = z.object({
-    archetype_id: ArchetypeIdSchema,
+    /**
+     * Multi-archetype: at least one ID required. Single-archetype callers pass
+     * a 1-element array. Path B sentinels (`imported-chatgpt|claude|other`)
+     * skip YAML validation; all other IDs must resolve via the archetype loader.
+     */
+    archetype_ids: z.array(ArchetypeIdSchema).min(1),
+    /**
+     * @deprecated Convenience mirror of archetype_ids[0]. Optional in input;
+     * server fills it from archetype_ids on write.
+     */
+    archetype_id: ArchetypeIdSchema.optional(),
     /** Operator display name. Empty string allowed — treated as "no change". */
     identity_name: z.string().min(1).max(80).optional(),
     self_description: z.string().max(500),
-    topics: z.array(ArchetypeTopicSchema).min(0).max(12),
-    anti_preferences: z.array(KeywordSchema).max(10).default([]),
-    preferred_sources: z.array(ArchetypeSourceSchema).max(10).default([]),
-    blocked_patterns: z.array(z.string().min(1).max(500)).max(5).default([]),
+    topics: z.array(ArchetypeTopicSchema).min(0).max(50),
+    anti_preferences: z.array(KeywordSchema).max(30).default([]),
+    preferred_sources: z.array(ArchetypeSourceSchema).max(40).default([]),
+    blocked_patterns: z.array(z.string().min(1).max(500)).max(15).default([]),
     tone: z.enum(["serious", "casual", "technical", "mixed"]).default("mixed"),
+    /** Diagnostic — which path produced this profile. Set by the wizard. */
+    path: z.enum(["A", "B", "C"]).optional(),
+    /** Path B import metadata. Present iff path === "B". */
+    import_meta: z
+        .object({
+            source_label: z.enum(["chatgpt", "claude", "other"]),
+            schema_version: z.literal(1),
+        })
+        .optional(),
+    /**
+     * Free-string seeds merged into operator.identity.values.epistemic via
+     * the Values Engine seed path. Used by Path B to route imported red_flags
+     * (epistemic guardrails for L3) without polluting anti_preferences.
+     * Capped at 10 to match ValuesConfigSchema.
+     */
+    epistemic_seeds: z.array(z.string().min(1).max(200)).max(10).default([]),
 });
 export type ResolvedProfile = z.infer<typeof ResolvedProfileSchema>;
 

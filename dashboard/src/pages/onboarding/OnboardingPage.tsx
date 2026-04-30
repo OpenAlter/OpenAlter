@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Shell 17 — Onboarding wizard page.
+ * Onboarding wizard page.
  *
- * Six-step stepper driving POST /api/v1/onboarding/apply. State persists in
- * sessionStorage under a versioned key — refresh rehydrates, schema mismatch
- * restarts at Step 1. Server-side Zod is the final safety net; this page
- * also does per-step validation for UX.
+ * Six-step stepper driving POST /api/v1/onboarding/apply, with per-path
+ * routing for the three setup flows (skip / import / categories). State
+ * persists in sessionStorage under a versioned key — refresh rehydrates,
+ * schema mismatch restarts at Step 1. Server-side Zod is the final safety
+ * net; this page also does per-step validation for UX.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -23,25 +24,81 @@ import {
     Brain,
     Code,
 } from 'lucide-react';
-import { getApiClient, ApiError, type Archetype, type ApplyResult } from '../../api/client';
+import {
+    getApiClient,
+    ApiError,
+    type Archetype,
+    type ApplyResult,
+    type ArchetypeSource,
+    type ImportedYaml,
+    type ImportSourceLabel,
+} from '../../api/client';
 import {
     EMPTY_STATE,
     loadWizardState,
     saveWizardState,
     clearWizardState,
-    seedFromArchetype,
+    seedFromBlank,
     toResolvedProfile,
     type WizardState,
 } from './state';
+import { PathPicker } from './PathPicker';
+import { ImportFlow } from './ImportFlow';
+import { CategoryPicker } from './CategoryPicker';
+import { TopicAggregator } from './TopicAggregator';
+import { ImportReview } from './ImportReview';
+import { importedToResolvedProfile } from '../../lib/import-mapper';
+import {
+    mergeAntiPreferences,
+    mergeBlockedPatterns,
+    mergePreferredSources,
+    mergeTone,
+    mergeTopicsFromCategories,
+} from '../../lib/category-merger';
 
-const STEP_LABELS = [
-    'Archetype',
-    'Identity',
-    'Topics',
-    'Filters',
-    'Sources',
-    'Review',
-];
+/**
+ * Stepper labels per path. Path A is a short flow (Start → Sources →
+ * Review), Path B and C share the full 6-step shape with Step 3 reused
+ * for either ImportReview (B) or TopicAggregator (C).
+ */
+function stepperLabelsFor(path: WizardState['path']): string[] {
+    if (path === 'A') return ['Start', 'Sources', 'Review'];
+    if (path === 'B') return ['Start', 'Identity', 'Import review', 'Filters', 'Sources', 'Review'];
+    return ['Start', 'Identity', 'Topics', 'Filters', 'Sources', 'Review'];
+}
+
+/** Map state.step to the position in the visible stepper for the path. */
+function visibleStepIndexFor(state: WizardState): number {
+    if (state.path === 'A') {
+        // Internal steps 1, 5, 6 → visible 1, 2, 3.
+        if (state.step === 1) return 1;
+        if (state.step === 5) return 2;
+        if (state.step === 6) return 3;
+        return 1;
+    }
+    return state.step;
+}
+
+/** Compute the next internal step number for the wizard. */
+function nextStep(state: WizardState): WizardState['step'] {
+    if (state.path === 'A') {
+        if (state.step === 1) return 5;
+        if (state.step === 5) return 6;
+        return state.step;
+    }
+    if (state.step < 6) return (state.step + 1) as WizardState['step'];
+    return state.step;
+}
+
+function prevStep(state: WizardState): WizardState['step'] {
+    if (state.path === 'A') {
+        if (state.step === 6) return 5;
+        if (state.step === 5) return 1;
+        return 1;
+    }
+    if (state.step > 1) return (state.step - 1) as WizardState['step'];
+    return 1;
+}
 
 export default function OnboardingPage() {
     const navigate = useNavigate();
@@ -89,22 +146,49 @@ export default function OnboardingPage() {
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 mb-4">
                     <Check className="w-6 h-6 text-green-700" />
                 </div>
-                <h1 className="text-2xl font-semibold text-gray-900">Onboarding complete</h1>
+                <h1 className="text-2xl font-semibold text-gray-900">OpenAlter is set up</h1>
                 <p className="mt-2 text-sm text-gray-600">
-                    Seeded {applyResult.seeded_counts.interests} interests,{' '}
-                    {applyResult.seeded_counts.muted_keywords} muted keywords,{' '}
-                    {applyResult.seeded_counts.filter_out_categories} filtered categories,{' '}
-                    {applyResult.seeded_counts.source_priorities} sources.
+                    We seeded your filter with{' '}
+                    {applyResult.seeded_counts.interests} topics,{' '}
+                    {applyResult.seeded_counts.source_priorities} sources, and
+                    your anti-spam settings. Your first scrape cycle will start
+                    within a minute — once it's done, you'll see your feed.
                 </p>
+                <ul className="mt-4 text-left text-xs text-gray-600 space-y-1.5 max-w-md mx-auto">
+                    <li>
+                        <span className="text-gray-900">•</span> The first
+                        cycle pulls posts from your sources. It can take 5–15
+                        minutes depending on how many you added.
+                    </li>
+                    <li>
+                        <span className="text-gray-900">•</span> The first
+                        day's feed is OpenAlter's best guess. Use thumbs up /
+                        thumbs down on posts to teach it what hits — by day 5
+                        the filter gets noticeably sharper.
+                    </li>
+                    <li>
+                        <span className="text-gray-900">•</span> Anything looks
+                        wrong? The Filters page lets you tune everything
+                        without re-doing setup.
+                    </li>
+                </ul>
                 {applyResult.pii_warnings.length > 0 && (
                     <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded text-left text-sm">
                         <div className="flex gap-2 items-start">
                             <AlertTriangle className="w-4 h-4 text-yellow-700 mt-0.5 shrink-0" />
                             <div>
-                                <div className="font-medium text-yellow-900">PII detected in your self-description</div>
+                                <div className="font-medium text-yellow-900">
+                                    We removed personal info from your
+                                    description
+                                </div>
                                 <ul className="mt-1 text-yellow-800 list-disc pl-5">
-                                    {applyResult.pii_warnings.map((w, i) => <li key={i}>{w}</li>)}
+                                    {applyResult.pii_warnings.map((w, i) => (
+                                        <li key={i}>{w}</li>
+                                    ))}
                                 </ul>
+                                <p className="mt-1 text-xs text-yellow-800">
+                                    Your filter doesn't need them to work.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -113,7 +197,7 @@ export default function OnboardingPage() {
                     onClick={() => navigate('/feed')}
                     className="mt-6 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm font-medium"
                 >
-                    Open your feed →
+                    Take me to my feed →
                 </button>
             </div>
         );
@@ -131,26 +215,172 @@ export default function OnboardingPage() {
         return <div className="max-w-2xl mx-auto py-12 px-4 text-gray-500">Loading…</div>;
     }
 
+    function handlePathSelect(path: 'A' | 'B' | 'C') {
+        if (path === 'A') {
+            const blank = archetypes!.find((a) => a.id === 'blank');
+            const seeded = blank
+                ? seedFromBlank(state, blank)
+                : { ...state, path: 'A' as const };
+            setState({ ...seeded, step: 5 });
+            return;
+        }
+        // For Paths B and C, render the sub-flow inside Step 1 — the
+        // operator advances to Step 2 only after the sub-flow completes.
+        setState({ ...state, path });
+    }
+
+    function handleImportComplete(
+        imported: ImportedYaml,
+        sourceLabel: ImportSourceLabel,
+        scrubbedCount: number,
+        truncatedCount: number,
+    ) {
+        // Map ImportedYaml → ResolvedProfile → wizard fields.
+        const profile = importedToResolvedProfile(imported, sourceLabel);
+        setState({
+            ...state,
+            path: 'B',
+            importedProfile: imported,
+            importSourceLabel: sourceLabel,
+            importScrubbedCount: scrubbedCount,
+            importTruncatedCount: truncatedCount,
+            topics: profile.topics,
+            antiPreferences: profile.anti_preferences,
+            preferredSources: profile.preferred_sources,
+            blockedPatterns: profile.blocked_patterns,
+            tone: profile.tone,
+            step: 2,
+        });
+    }
+
+    function handleCategoriesContinue() {
+        const selectedCats = archetypes!.filter((a) =>
+            state.selectedCategoryIds.includes(a.id),
+        );
+        setState({
+            ...state,
+            topics: mergeTopicsFromCategories(selectedCats),
+            antiPreferences: mergeAntiPreferences(selectedCats),
+            preferredSources: mergePreferredSources(selectedCats),
+            blockedPatterns: mergeBlockedPatterns(selectedCats),
+            tone: mergeTone(selectedCats),
+            step: 2,
+        });
+    }
+
+    function handleBackToPathPicker() {
+        setState({
+            ...state,
+            path: null,
+            selectedCategoryIds: [],
+            importedProfile: null,
+            importSourceLabel: null,
+            importScrubbedCount: 0,
+            importTruncatedCount: 0,
+            step: 1,
+        });
+    }
+
     return (
         <div className="max-w-3xl mx-auto py-8 px-4">
-            <Stepper current={state.step} />
+            <Stepper
+                labels={stepperLabelsFor(state.path)}
+                current={visibleStepIndexFor(state)}
+            />
 
-            {state.step === 1 && (
-                <Step1Archetype
-                    archetypes={archetypes}
-                    selected={state.archetypeId}
-                    onSelect={(a) => {
-                        const next = seedFromArchetype(state, a);
-                        setState({ ...next, step: 2 });
-                    }}
+            {state.step === 1 && state.path === null && (
+                <PathPicker onSelect={handlePathSelect} />
+            )}
+            {state.step === 1 && state.path === 'B' && state.importedProfile === null && (
+                <ImportFlow
+                    onComplete={handleImportComplete}
+                    onFallbackToPathC={() =>
+                        setState({
+                            ...state,
+                            path: 'C',
+                            importedProfile: null,
+                            importSourceLabel: null,
+                            importScrubbedCount: 0,
+                            importTruncatedCount: 0,
+                        })
+                    }
+                    onCancel={handleBackToPathPicker}
                 />
             )}
+            {state.step === 1 && state.path === 'C' && (
+                <CategoryPicker
+                    categories={archetypes}
+                    selected={state.selectedCategoryIds}
+                    onSelectionChange={(ids) =>
+                        setState({ ...state, selectedCategoryIds: ids })
+                    }
+                    onContinue={handleCategoriesContinue}
+                    onBack={handleBackToPathPicker}
+                />
+            )}
+
             {state.step === 2 && (
                 <Step2Identity state={state} setState={setState} />
             )}
-            {state.step === 3 && (
-                <Step3Topics state={state} setState={setState} />
+
+            {state.step === 3 && state.path === 'B' && (
+                <ImportReview
+                    sourceLabel={state.importSourceLabel ?? 'other'}
+                    scrubbedCount={state.importScrubbedCount}
+                    truncatedCount={state.importTruncatedCount}
+                    topics={state.topics}
+                    onTopicsChange={(topics) => setState({ ...state, topics })}
+                    antiPreferences={state.antiPreferences}
+                    onAntiPreferencesChange={(antiPreferences) =>
+                        setState({ ...state, antiPreferences })
+                    }
+                    preferredSources={state.preferredSources}
+                    onPreferredSourcesChange={(preferredSources) =>
+                        setState({ ...state, preferredSources })
+                    }
+                    tone={state.tone}
+                    onToneChange={(tone) => setState({ ...state, tone })}
+                    onReimport={() =>
+                        setState({
+                            ...state,
+                            importedProfile: null,
+                            importSourceLabel: null,
+                            importScrubbedCount: 0,
+                            importTruncatedCount: 0,
+                            topics: [],
+                            antiPreferences: [],
+                            preferredSources: [],
+                            blockedPatterns: [],
+                            step: 1,
+                        })
+                    }
+                    onFallbackToPathC={() =>
+                        setState({
+                            ...state,
+                            path: 'C',
+                            importedProfile: null,
+                            importSourceLabel: null,
+                            importScrubbedCount: 0,
+                            importTruncatedCount: 0,
+                            topics: [],
+                            antiPreferences: [],
+                            preferredSources: [],
+                            blockedPatterns: [],
+                            step: 1,
+                        })
+                    }
+                />
             )}
+            {state.step === 3 && state.path === 'C' && (
+                <TopicAggregator
+                    categories={archetypes.filter((a) =>
+                        state.selectedCategoryIds.includes(a.id),
+                    )}
+                    topics={state.topics}
+                    onTopicsChange={(topics) => setState({ ...state, topics })}
+                />
+            )}
+
             {state.step === 4 && (
                 <Step4Filters state={state} setState={setState} />
             )}
@@ -171,32 +401,48 @@ export default function OnboardingPage() {
                 />
             )}
 
-            <NavButtons
-                step={state.step}
-                canAdvance={canAdvance(state)}
-                onBack={() => setStep((state.step - 1) as WizardState['step'])}
-                onNext={() => setStep((state.step + 1) as WizardState['step'])}
-                isFinalStep={state.step === 6}
-            />
-
-            {state.step === 1 && state.archetypeId !== null && (
-                <div className="mt-4 text-xs text-gray-500 text-center">
-                    Tip: choosing a different archetype here will reset your Step 3 edits.
-                </div>
+            {/* Hide nav for Step 1 (PathPicker / ImportFlow / CategoryPicker
+                own their own continue affordance) and Step 6 (Apply lives
+                inside the review). */}
+            {state.step !== 1 && state.step !== 6 && (
+                <NavButtons
+                    canAdvance={canAdvance(state)}
+                    canGoBack={prevStep(state) !== state.step}
+                    onBack={() => {
+                        const prev = prevStep(state);
+                        if (prev === 1) {
+                            // Going back to Step 1 should also clear the path
+                            // selection so PathPicker re-renders.
+                            handleBackToPathPicker();
+                        } else {
+                            setStep(prev);
+                        }
+                    }}
+                    onNext={() => setStep(nextStep(state))}
+                />
             )}
         </div>
     );
 }
 
+const PATH_A_MIN_SOURCES = 5;
+
 function canAdvance(s: WizardState): boolean {
     switch (s.step) {
         case 1:
-            return s.archetypeId !== null;
+            return s.path !== null;
         case 2:
             return s.selfDescription.length <= 500;
         case 3:
+            return true;
         case 4:
+            return true;
         case 5:
+            // Path A enforces 5-source minimum; the Skip-for-now flow
+            // bypasses this via a confirm dialog, not the Next button.
+            if (s.path === 'A') {
+                return s.preferredSources.length >= PATH_A_MIN_SOURCES;
+            }
             return true;
         default:
             return true;
@@ -207,10 +453,10 @@ function canAdvance(s: WizardState): boolean {
 // Stepper + nav
 // ─────────────────────────────────────────────────────────────────────────
 
-function Stepper({ current }: { current: number }) {
+function Stepper({ labels, current }: { labels: string[]; current: number }) {
     return (
-        <ol className="flex items-center gap-2 text-xs mb-8">
-            {STEP_LABELS.map((label, idx) => {
+        <ol className="flex items-center gap-2 text-xs mb-8 flex-wrap">
+            {labels.map((label, idx) => {
                 const n = idx + 1;
                 const active = n === current;
                 const done = n < current;
@@ -230,7 +476,7 @@ function Stepper({ current }: { current: number }) {
                         <span className={active ? 'font-medium text-gray-900' : 'text-gray-500'}>
                             {label}
                         </span>
-                        {n < STEP_LABELS.length && <span className="text-gray-300 mx-1">›</span>}
+                        {n < labels.length && <span className="text-gray-300 mx-1">›</span>}
                     </li>
                 );
             })}
@@ -239,24 +485,21 @@ function Stepper({ current }: { current: number }) {
 }
 
 function NavButtons({
-    step,
     canAdvance: canGo,
+    canGoBack,
     onBack,
     onNext,
-    isFinalStep,
 }: {
-    step: number;
     canAdvance: boolean;
+    canGoBack: boolean;
     onBack: () => void;
     onNext: () => void;
-    isFinalStep: boolean;
 }) {
-    if (isFinalStep) return null; // Step 6 has its own Apply button
     return (
         <div className="flex justify-between mt-8 pt-6 border-t border-gray-200">
             <button
                 onClick={onBack}
-                disabled={step === 1}
+                disabled={!canGoBack}
                 className="flex items-center gap-1 px-4 py-2 text-sm text-gray-700 disabled:text-gray-300"
             >
                 <ChevronLeft className="w-4 h-4" /> Back
@@ -281,50 +524,9 @@ function ErrorBanner({ message }: { message: string }) {
     );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Step 1 — Archetype
-// ─────────────────────────────────────────────────────────────────────────
+// Step 1 — Archetype grid was replaced by <PathPicker /> in the spike.
+// Commit 7 expands this with full Path A/B/C sub-flow components.
 
-function Step1Archetype({
-    archetypes,
-    selected,
-    onSelect,
-}: {
-    archetypes: Archetype[];
-    selected: string | null;
-    onSelect: (a: Archetype) => void;
-}) {
-    return (
-        <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Choose a starting point</h1>
-            <p className="mt-2 text-sm text-gray-600">
-                Pick the archetype closest to how you want to use OpenAlter. You can edit
-                every field in the next steps.
-            </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {archetypes.map((a) => (
-                    <button
-                        key={a.id}
-                        onClick={() => onSelect(a)}
-                        className={`text-left p-4 border rounded-lg transition ${
-                            selected === a.id
-                                ? 'border-blue-500 bg-blue-50'
-                                : 'border-gray-200 hover:border-gray-300 bg-white'
-                        }`}
-                    >
-                        <div className="flex items-start gap-3">
-                            <span className="text-2xl">{a.icon}</span>
-                            <div className="flex-1">
-                                <div className="font-medium text-gray-900">{a.display_name}</div>
-                                <div className="text-sm text-gray-600 mt-1">{a.description}</div>
-                            </div>
-                        </div>
-                    </button>
-                ))}
-            </div>
-        </div>
-    );
-}
 
 // ─────────────────────────────────────────────────────────────────────────
 // Step 2 — Identity + persona
@@ -341,131 +543,67 @@ function Step2Identity({
     return (
         <div className="space-y-5">
             <div>
-                <h1 className="text-2xl font-semibold text-gray-900">Your identity</h1>
+                <h1 className="text-2xl font-semibold text-gray-900">
+                    Tell OpenAlter who you are
+                </h1>
                 <p className="mt-2 text-sm text-gray-600">
-                    How the L3 ranker talks about you. Displayed in audit logs.
+                    Both fields are optional. They help OpenAlter understand
+                    context when scoring posts — like the difference between a
+                    journalist reading about a topic and a practitioner working
+                    in it.
                 </p>
             </div>
 
             <label className="block">
                 <span className="block text-sm font-medium text-gray-700 mb-1">
-                    Display name <span className="text-gray-400">(optional)</span>
+                    What should OpenAlter call you?{' '}
+                    <span className="text-gray-400">(optional)</span>
                 </span>
                 <input
                     type="text"
                     value={state.identityName}
-                    onChange={(e) => setState({ ...state, identityName: e.target.value })}
+                    onChange={(e) =>
+                        setState({ ...state, identityName: e.target.value })
+                    }
                     maxLength={80}
                     className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
                     placeholder="Alex"
                 />
+                <p className="mt-1 text-xs text-gray-500">
+                    First name or handle is fine. Max 80 characters.
+                </p>
             </label>
 
             <label className="block">
                 <span className="block text-sm font-medium text-gray-700 mb-1">
-                    Self-description{' '}
+                    Briefly, what do you do or care about?{' '}
                     <span className={`text-xs ${tooLong ? 'text-red-600' : 'text-gray-400'}`}>
                         ({state.selfDescription.length} / 500)
                     </span>
                 </span>
                 <textarea
                     value={state.selfDescription}
-                    onChange={(e) => setState({ ...state, selfDescription: e.target.value })}
+                    onChange={(e) =>
+                        setState({ ...state, selfDescription: e.target.value })
+                    }
                     rows={5}
-                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm font-mono"
+                    placeholder='Example: "I&apos;m a backend engineer interested in distributed systems and the policy side of AI safety."'
+                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm"
                 />
                 <p className="mt-1 text-xs text-gray-500">
-                    Fed into the L3 prompt so the ranker knows what to prioritise.
-                    Avoid including emails, phone numbers, or other PII — they get flagged.
+                    Optional. A sentence or two. Avoid including emails or
+                    phone numbers — they get auto-removed.
                 </p>
             </label>
         </div>
     );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
-// Step 3 — Topics
-// ─────────────────────────────────────────────────────────────────────────
+// Step 3 is rendered by ImportReview (Path B) or TopicAggregator (Path C);
+// Path A skips Step 3 entirely. The legacy Step3Topics has been removed.
 
-function Step3Topics({
-    state,
-    setState,
-}: {
-    state: WizardState;
-    setState: React.Dispatch<React.SetStateAction<WizardState>>;
-}) {
-    const setWeight = (idx: number, w: number) => {
-        const topics = state.topics.map((t, i) => (i === idx ? { ...t, weight: w } : t));
-        setState({ ...state, topics });
-    };
-    const remove = (idx: number) => {
-        setState({ ...state, topics: state.topics.filter((_, i) => i !== idx) });
-    };
 
-    return (
-        <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Topics of interest</h1>
-            <p className="mt-2 text-sm text-gray-600">
-                The L3 ranker uses these as your areas of focus. Adjust weights or drop
-                any that don't fit. You can add more later in Filters.
-            </p>
-            {state.topics.length === 0 && (
-                <div className="mt-6 p-4 bg-gray-50 border border-gray-200 rounded text-sm text-gray-600">
-                    No topics seeded. You can add them later in the Filters page.
-                </div>
-            )}
-            <ul className="mt-6 space-y-3">
-                {state.topics.map((t, i) => (
-                    <li key={t.id} className="p-4 border border-gray-200 rounded">
-                        <div className="flex items-start gap-3">
-                            <div className="flex-1">
-                                <div className="font-mono text-sm text-gray-900">{t.id}</div>
-                                <div className="text-sm text-gray-600 mt-1">{t.description}</div>
-                                {t.keywords.length > 0 && (
-                                    <div className="mt-2 flex flex-wrap gap-1">
-                                        {t.keywords.map((k) => (
-                                            <span
-                                                key={k}
-                                                className="px-1.5 py-0.5 bg-gray-100 rounded text-xs text-gray-600"
-                                            >
-                                                {k}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                            <button
-                                onClick={() => remove(i)}
-                                className="text-xs text-red-600 hover:text-red-800"
-                            >
-                                Remove
-                            </button>
-                        </div>
-                        <div className="mt-3 flex items-center gap-2">
-                            <span className="text-xs text-gray-600">Weight</span>
-                            <input
-                                type="range"
-                                min={0}
-                                max={1}
-                                step={0.1}
-                                value={t.weight}
-                                onChange={(e) => setWeight(i, parseFloat(e.target.value))}
-                                className="flex-1"
-                            />
-                            <span className="text-xs text-gray-700 w-8 text-right">
-                                {t.weight.toFixed(1)}
-                            </span>
-                        </div>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
-}
-
-// ─────────────────────────────────────────────────────────────────────────
-// Step 4 — Filters (muted keywords + filter-out categories)
-// ─────────────────────────────────────────────────────────────────────────
+// Step 4 — Filters
 
 function Step4Filters({
     state,
@@ -477,48 +615,74 @@ function Step4Filters({
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-semibold text-gray-900">Filters</h1>
+                <h1 className="text-2xl font-semibold text-gray-900">
+                    Set your filters
+                </h1>
                 <p className="mt-2 text-sm text-gray-600">
-                    Content you never want to see. Merged with any existing filters.
+                    Three things OpenAlter uses to decide what doesn't make
+                    the cut. All three are pre-filled — adjust to taste.
                 </p>
             </div>
 
             <StringListEditor
-                label="Blocked patterns (L1 muted keywords)"
-                helper="Drop a post containing any of these before it reaches L2."
-                maxItems={5}
+                label="Blocked phrases"
+                helper="Exact phrases that automatically downrank a post when found in its text. Best for spam patterns and engagement bait you never want to see."
+                placeholder='e.g. "follow for follow"'
+                maxItems={15}
                 values={state.blockedPatterns}
                 onChange={(v) => setState({ ...state, blockedPatterns: v })}
             />
 
             <StringListEditor
-                label="Anti-preferences (L2 filter-out categories)"
-                helper="Broad categories — e.g. 'celebrity gossip', 'crypto pump'."
-                maxItems={10}
+                label="Things to avoid"
+                helper="Topics, framings, or content types you don't want — in your own words. OpenAlter uses these to flag posts that match the spirit, not just exact words."
+                placeholder='e.g. "engagement bait", "AI doom takes"'
+                maxItems={30}
                 values={state.antiPreferences}
                 onChange={(v) => setState({ ...state, antiPreferences: v })}
             />
 
             <div>
-                <span className="block text-sm font-medium text-gray-700 mb-2">Tone</span>
+                <span className="block text-sm font-medium text-gray-700 mb-2">
+                    Tone
+                </span>
+                <p className="text-xs text-gray-500 mb-3">
+                    Shapes how OpenAlter weighs writing style. Pick the
+                    closest match — you can change it anytime.
+                </p>
                 <div className="flex gap-2 flex-wrap">
-                    {(['serious', 'casual', 'technical', 'mixed'] as const).map((t) => (
+                    {(
+                        [
+                            { id: 'serious', desc: 'Substantive, low-irony' },
+                            { id: 'casual', desc: 'Relaxed, friendly' },
+                            { id: 'technical', desc: 'Dense, precise' },
+                            { id: 'mixed', desc: 'No strong preference' },
+                        ] as const
+                    ).map((t) => (
                         <button
-                            key={t}
-                            onClick={() => setState({ ...state, tone: t })}
-                            className={`px-3 py-1.5 text-sm rounded border ${
-                                state.tone === t
-                                    ? 'border-blue-500 bg-blue-50 text-blue-700'
-                                    : 'border-gray-300 text-gray-700'
+                            key={t.id}
+                            onClick={() => setState({ ...state, tone: t.id })}
+                            className={`text-left px-3 py-2 text-sm rounded border ${
+                                state.tone === t.id
+                                    ? 'border-blue-500 bg-blue-50'
+                                    : 'border-gray-300'
                             }`}
                         >
-                            {t}
+                            <div
+                                className={
+                                    state.tone === t.id
+                                        ? 'font-medium text-blue-700'
+                                        : 'font-medium text-gray-900'
+                                }
+                            >
+                                {t.id[0].toUpperCase() + t.id.slice(1)}
+                            </div>
+                            <div className="text-xs text-gray-600">
+                                {t.desc}
+                            </div>
                         </button>
                     ))}
                 </div>
-                <p className="mt-1 text-xs text-gray-500">
-                    Feeds a small communication-values fragment into the L3 prompt.
-                </p>
             </div>
         </div>
     );
@@ -530,12 +694,14 @@ function StringListEditor({
     maxItems,
     values,
     onChange,
+    placeholder,
 }: {
     label: string;
     helper: string;
     maxItems: number;
     values: string[];
     onChange: (v: string[]) => void;
+    placeholder?: string;
 }) {
     const [draft, setDraft] = useState('');
     const add = () => {
@@ -558,8 +724,15 @@ function StringListEditor({
                     }}
                     disabled={values.length >= maxItems}
                     className="flex-1 border border-gray-300 rounded px-3 py-1.5 text-sm"
-                    placeholder={values.length >= maxItems ? `Max ${maxItems}` : 'Type and press Enter'}
+                    placeholder={
+                        values.length >= maxItems
+                            ? `Max ${maxItems}`
+                            : placeholder ?? 'Type and press Enter'
+                    }
                 />
+                <span className="self-center text-[10px] text-gray-400 tabular-nums">
+                    {values.length}/{maxItems}
+                </span>
                 <button
                     type="button"
                     onClick={add}
@@ -603,69 +776,217 @@ function Step5Sources({
     state: WizardState;
     setState: React.Dispatch<React.SetStateAction<WizardState>>;
 }) {
+    const [showSkipWarning, setShowSkipWarning] = useState(false);
+
     const remove = (idx: number) => {
-        setState({ ...state, preferredSources: state.preferredSources.filter((_, i) => i !== idx) });
+        setState({
+            ...state,
+            preferredSources: state.preferredSources.filter((_, i) => i !== idx),
+        });
     };
+
+    const isPathA = state.path === 'A';
+    const minRequired = isPathA ? PATH_A_MIN_SOURCES : 0;
+    const count = state.preferredSources.length;
+    const belowMin = isPathA && count < minRequired;
+
     return (
         <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Preferred sources</h1>
-            <p className="mt-2 text-sm text-gray-600">
-                Accounts or lists the L3 ranker should boost. Add more later in Sources.
-            </p>
-            {state.preferredSources.length === 0 ? (
-                <div className="mt-6 p-4 bg-gray-50 border border-gray-200 rounded text-sm text-gray-600">
-                    No preferred sources seeded. You can add them in the Sources page.
-                </div>
+            {isPathA ? (
+                <>
+                    <h1 className="text-2xl font-semibold text-gray-900">
+                        Add at least a few sources to start
+                    </h1>
+                    <p className="mt-2 text-sm text-gray-600">
+                        OpenAlter needs accounts to filter. Add 5–10 X accounts
+                        you want to follow so OpenAlter has something to work
+                        with. You can add more anytime later.
+                    </p>
+                </>
             ) : (
-                <ul className="mt-6 space-y-2">
+                <>
+                    <h1 className="text-2xl font-semibold text-gray-900">
+                        Sources OpenAlter will prioritize
+                    </h1>
+                    <p className="mt-2 text-sm text-gray-600">
+                        These are accounts and publications matched to your
+                        topics. OpenAlter gives them a small ranking boost so
+                        their posts surface earlier. Drop anything you don't
+                        want.
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                        You can add your own sources anytime in the Sources
+                        page after setup.
+                    </p>
+                </>
+            )}
+
+            <SourceAdder
+                onAdd={(src) =>
+                    setState({
+                        ...state,
+                        preferredSources: dedupSource(state.preferredSources, src),
+                    })
+                }
+            />
+
+            {count > 0 && (
+                <ul className="mt-4 space-y-2">
                     {state.preferredSources.map((s, i) => (
                         <li
-                            key={`${s.platform}-${s.source_id}`}
+                            key={`${s.platform}:${s.source_id}:${i}`}
                             className="flex items-center justify-between p-3 border border-gray-200 rounded"
                         >
                             <div className="min-w-0">
-                                <div className="font-medium text-sm text-gray-900 truncate">{s.name}</div>
+                                <div className="font-medium text-sm text-gray-900 truncate">
+                                    {s.name}
+                                </div>
                                 <div className="text-xs text-gray-500 font-mono">
-                                    {s.platform} · {s.source_type} · priority={s.priority} · boost={s.boost.toFixed(2)}
+                                    {s.platform} · {s.priority}
                                 </div>
                             </div>
+                            <select
+                                value={s.priority}
+                                onChange={(e) =>
+                                    setState({
+                                        ...state,
+                                        preferredSources:
+                                            state.preferredSources.map((src, j) =>
+                                                j === i
+                                                    ? {
+                                                          ...src,
+                                                          priority: e.target
+                                                              .value as ArchetypeSource['priority'],
+                                                      }
+                                                    : src,
+                                            ),
+                                    })
+                                }
+                                className="ml-3 text-xs border border-gray-300 rounded px-2 py-1"
+                            >
+                                <option value="high">High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                                <option value="never_filter">Never filter</option>
+                            </select>
                             <button
                                 onClick={() => remove(i)}
-                                className="text-xs text-red-600 hover:text-red-800 ml-3"
+                                aria-label="remove source"
+                                className="text-gray-400 hover:text-red-600 text-lg leading-none ml-2 px-1"
                             >
-                                Remove
+                                ×
                             </button>
                         </li>
                     ))}
                 </ul>
             )}
+
+            {isPathA && (
+                <div className="mt-4 flex items-center justify-between text-xs">
+                    <span className="text-gray-600">
+                        Added {count} of {minRequired} minimum
+                    </span>
+                    {belowMin && !showSkipWarning && (
+                        <button
+                            type="button"
+                            onClick={() => setShowSkipWarning(true)}
+                            className="underline text-gray-600 hover:text-gray-900"
+                        >
+                            Skip for now →
+                        </button>
+                    )}
+                </div>
+            )}
+
+            {showSkipWarning && (
+                <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded text-sm text-amber-900">
+                    Without sources, your feed will be empty until you add
+                    some. You can do that anytime from the Sources page.
+                    <div className="mt-3 flex gap-2">
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setState({ ...state, step: 6 })
+                            }
+                            className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded text-xs font-medium"
+                        >
+                            Continue anyway
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setShowSkipWarning(false)}
+                            className="px-3 py-1.5 bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 rounded text-xs font-medium"
+                        >
+                            Go back and add sources
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
 
-// ─────────────────────────────────────────────────────────────────────────
+function dedupSource(
+    existing: ArchetypeSource[],
+    incoming: ArchetypeSource,
+): ArchetypeSource[] {
+    const exists = existing.some(
+        (s) =>
+            s.platform === incoming.platform &&
+            s.source_id.toLowerCase() === incoming.source_id.toLowerCase(),
+    );
+    if (exists) return existing;
+    return [...existing, incoming];
+}
+
+function SourceAdder({ onAdd }: { onAdd: (src: ArchetypeSource) => void }) {
+    const [draft, setDraft] = useState('');
+
+    function add() {
+        const raw = draft.trim();
+        if (!raw) return;
+        const handle = raw.startsWith('@') ? raw.slice(1) : raw;
+        if (!handle) return;
+        const src: ArchetypeSource = {
+            platform: 'x',
+            source_type: 'account',
+            source_id: handle,
+            name: handle,
+            priority: 'high',
+            boost: 0.1,
+        };
+        onAdd(src);
+        setDraft('');
+    }
+
+    return (
+        <div className="mt-6 flex gap-2">
+            <input
+                type="text"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        add();
+                    }
+                }}
+                placeholder="@handle"
+                className="flex-1 border border-gray-300 rounded px-3 py-2 text-sm font-mono"
+            />
+            <button
+                type="button"
+                onClick={add}
+                disabled={!draft.trim()}
+                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-50 text-sm rounded"
+            >
+                Add
+            </button>
+        </div>
+    );
+}
+
 // Step 6 — Review
-//
-// Field-coverage map (ResolvedProfile → card):
-//   archetype_id              → ArchetypeBlock (resolved to display_name + description)
-//   identity_name             → IdentityCard "Display name"
-//   self_description          → IdentityCard self-description <pre>
-//   topics[].id               → TopicsCard mono line
-//   topics[].description      → TopicsCard description
-//   topics[].weight           → TopicsCard weight bar + numeric
-//   topics[].keywords         → TopicsCard chip row
-//   anti_preferences          → FiltersCard "Anti-preferences (L2)"
-//   blocked_patterns          → FiltersCard "Blocked patterns (L1)"
-//   tone                      → FiltersCard tone pill
-//   preferred_sources[].name         → SourcesCard heading
-//   preferred_sources[].platform     → SourcesCard mono sub-line
-//   preferred_sources[].source_type  → SourcesCard mono sub-line
-//   preferred_sources[].priority     → SourcesCard mono sub-line
-//   preferred_sources[].boost        → SourcesCard mono sub-line
-//
-// skipped from card: preferred_sources[].source_id (technical handle; used as
-//   React list key only — visible in raw JSON <details> section).
-// ─────────────────────────────────────────────────────────────────────────
 
 function Step6Review({
     state,
@@ -682,20 +1003,18 @@ function Step6Review({
     onApply: () => void;
     onRestart: () => void;
 }) {
-    const archetype = archetypes.find((a) => a.id === state.archetypeId) ?? null;
     const profile = toResolvedProfile(state);
     const json = JSON.stringify(profile, null, 2);
 
-    if (archetype === null) {
+    if (state.path === null) {
         return (
             <div className="bg-red-50 border border-red-200 text-red-900 p-4 rounded-lg flex gap-3 items-start">
                 <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                 <div className="flex-1">
-                    <div className="font-semibold">Invalid archetype in wizard state</div>
+                    <div className="font-semibold">No setup path selected</div>
                     <p className="mt-1 text-sm">
-                        This session is corrupt — the stored archetype id{' '}
-                        <code className="bg-red-100 px-1 rounded">{state.archetypeId ?? 'null'}</code>{' '}
-                        doesn't match any loaded archetype. Please restart onboarding.
+                        This session looks half-finished. Restart and pick how
+                        you'd like to set up.
                     </p>
                     <button
                         onClick={onRestart}
@@ -712,7 +1031,7 @@ function Step6Review({
         <div className="space-y-4">
             <ReviewHeader />
 
-            <ArchetypeBlock archetype={archetype} />
+            <PathSummaryBlock state={state} archetypes={archetypes} />
 
             <ImpactStrip state={state} />
 
@@ -733,7 +1052,7 @@ function Step6Review({
                     disabled={applying}
                     className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded text-sm font-medium"
                 >
-                    {applying ? 'Applying…' : 'Apply'}
+                    {applying ? 'Applying…' : 'Apply and start filtering →'}
                 </button>
             </div>
         </div>
@@ -743,43 +1062,95 @@ function Step6Review({
 function ReviewHeader() {
     return (
         <div>
-            <h1 className="text-2xl font-semibold text-gray-900">Review and apply</h1>
+            <h1 className="text-2xl font-semibold text-gray-900">One last look</h1>
             <p className="mt-2 text-sm text-gray-600">
-                This writes operator.yaml, filters.yaml, and source_priorities. Backups are taken.
-                No scraping starts yet.
+                Here's everything OpenAlter is about to apply. If anything's
+                off, jump back and fix it. You can change all of this anytime
+                in Filters.
             </p>
         </div>
     );
 }
 
-function ArchetypeBlock({ archetype }: { archetype: Archetype }) {
-    return (
-        <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-start gap-4">
-            <span className="text-4xl leading-none shrink-0">{archetype.icon}</span>
-            <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-gray-900">{archetype.display_name}</h2>
-                <p className="mt-1 text-sm text-gray-600">{archetype.description}</p>
+function PathSummaryBlock({
+    state,
+    archetypes,
+}: {
+    state: WizardState;
+    archetypes: Archetype[];
+}) {
+    if (state.path === 'B') {
+        const sourceLabelDisplay =
+            state.importSourceLabel === 'chatgpt'
+                ? 'ChatGPT'
+                : state.importSourceLabel === 'claude'
+                  ? 'Claude'
+                  : 'another AI tool';
+        return (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h2 className="text-sm font-medium text-blue-900">
+                    Imported from {sourceLabelDisplay}
+                </h2>
+                <p className="mt-1 text-xs text-blue-800">
+                    You can re-import or switch to manual setup if anything
+                    looks wrong.
+                </p>
             </div>
+        );
+    }
+    if (state.path === 'C') {
+        const selected = archetypes.filter((a) =>
+            state.selectedCategoryIds.includes(a.id),
+        );
+        return (
+            <div className="bg-white rounded-lg border border-gray-200 p-4">
+                <h2 className="text-sm font-medium text-gray-900">
+                    Categories you picked ({selected.length})
+                </h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                    {selected.map((c) => (
+                        <li
+                            key={c.id}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 rounded text-xs"
+                        >
+                            <span>{c.icon}</span>
+                            <span>{c.display_name}</span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        );
+    }
+    // Path A
+    return (
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+            <h2 className="text-sm font-medium text-gray-900">
+                Skip-setup baseline
+            </h2>
+            <p className="mt-1 text-xs text-gray-600">
+                You started with the minimal anti-spam baseline. OpenAlter will
+                learn your preferences from your thumbs-up / thumbs-down
+                feedback over the first few days.
+            </p>
         </div>
     );
 }
 
 function ImpactStrip({ state }: { state: WizardState }) {
-    const cells: Array<{ count: number; label: string; stage: string }> = [
-        { count: state.topics.length, label: 'topics', stage: 'L3 ranker' },
-        { count: state.blockedPatterns.length, label: 'blocked', stage: 'L1 prefilter' },
-        { count: state.antiPreferences.length, label: 'anti-prefs', stage: 'L2 classifier' },
-        { count: state.preferredSources.length, label: 'sources', stage: 'L3 scoring' },
+    const cells: Array<{ count: number; label: string }> = [
+        { count: state.topics.length, label: 'topics' },
+        { count: state.blockedPatterns.length, label: 'blocked phrases' },
+        { count: state.antiPreferences.length, label: 'things to avoid' },
+        { count: state.preferredSources.length, label: 'sources' },
     ];
     return (
         <div className="bg-indigo-50 rounded-xl border border-indigo-100 p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
             {cells.map((c) => (
                 <div key={c.label}>
-                    <div className="text-2xl font-semibold text-gray-900 leading-none">{c.count}</div>
-                    <div className="mt-1 text-sm text-gray-900">{c.label}</div>
-                    <div className="mt-0.5 text-[10px] uppercase tracking-wider text-indigo-600">
-                        {c.stage}
+                    <div className="text-2xl font-semibold text-gray-900 leading-none">
+                        {c.count}
                     </div>
+                    <div className="mt-1 text-sm text-gray-700">{c.label}</div>
                 </div>
             ))}
         </div>
@@ -810,14 +1181,6 @@ function BenignEmpty({ children }: { children: React.ReactNode }) {
     return <div className="text-gray-500 bg-gray-50 p-3 rounded text-xs">{children}</div>;
 }
 
-function AttentionEmpty({ children }: { children: React.ReactNode }) {
-    return (
-        <div className="text-amber-800 bg-amber-50 border border-amber-200 p-3 rounded text-xs">
-            {children}
-        </div>
-    );
-}
-
 function IdentityCard({ state }: { state: WizardState }) {
     const name = state.identityName.trim();
     const desc = state.selfDescription;
@@ -834,7 +1197,7 @@ function IdentityCard({ state }: { state: WizardState }) {
                 </div>
                 <div>
                     <div className="text-xs text-gray-500 mb-1 flex items-center gap-2">
-                        <span>Self-description</span>
+                        <span>About</span>
                         <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
                             {desc.length}/500
                         </span>
@@ -844,7 +1207,7 @@ function IdentityCard({ state }: { state: WizardState }) {
                             {desc}
                         </pre>
                     ) : (
-                        <BenignEmpty>Empty — L3 ranker will use defaults.</BenignEmpty>
+                        <BenignEmpty>Empty — OpenAlter will use defaults.</BenignEmpty>
                     )}
                 </div>
             </div>
@@ -856,9 +1219,11 @@ function TopicsCard({ state }: { state: WizardState }) {
     return (
         <CardShell icon={<Brain className="w-4 h-4" />} title="Topics">
             {state.topics.length === 0 ? (
-                <AttentionEmpty>
-                    No topics seeded — L3 ranker will fall back to archetype defaults. Add in Step 3 ←
-                </AttentionEmpty>
+                <BenignEmpty>
+                    No topics — OpenAlter will learn what you care about from
+                    your thumbs-up / thumbs-down feedback over the first few
+                    days.
+                </BenignEmpty>
             ) : (
                 <ul className="space-y-3">
                     {state.topics.map((t) => (
@@ -917,21 +1282,22 @@ function FiltersCard({ state }: { state: WizardState }) {
         <CardShell icon={<Filter className="w-4 h-4" />} title="Filters">
             <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                    <div className="text-xs text-gray-500 mb-1.5">Blocked patterns (L1)</div>
+                    <div className="text-xs text-gray-500 mb-1.5">Blocked phrases</div>
                     {state.blockedPatterns.length === 0 ? (
-                        <AttentionEmpty>
-                            No L1 prefilter — all posts reach L2. Add in Step 4 ←
-                        </AttentionEmpty>
+                        <BenignEmpty>
+                            No exact-match blocks — every post is judged on
+                            content.
+                        </BenignEmpty>
                     ) : (
                         <ChipList values={state.blockedPatterns} />
                     )}
                 </div>
                 <div>
-                    <div className="text-xs text-gray-500 mb-1.5">Anti-preferences (L2)</div>
+                    <div className="text-xs text-gray-500 mb-1.5">Things to avoid</div>
                     {state.antiPreferences.length === 0 ? (
-                        <AttentionEmpty>
-                            No L2 negative categories — broad topics pass through. Add in Step 4 ←
-                        </AttentionEmpty>
+                        <BenignEmpty>
+                            No anti-preferences set — broad topics pass through.
+                        </BenignEmpty>
                     ) : (
                         <ChipList values={state.antiPreferences} />
                     )}

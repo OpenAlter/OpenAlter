@@ -96,7 +96,7 @@ describe("ArchetypeSchema", () => {
 
 describe("ResolvedProfileSchema", () => {
     const VALID_PROFILE = {
-        archetype_id: "tech-researcher",
+        archetype_ids: ["tech-researcher"],
         identity_name: "Alex",
         self_description: VALID_ARCHETYPE.persona,
         topics: VALID_ARCHETYPE.topics,
@@ -107,7 +107,9 @@ describe("ResolvedProfileSchema", () => {
     };
 
     it("accepts a fully populated profile", () => {
-        expect(ResolvedProfileSchema.parse(VALID_PROFILE).archetype_id).toBe("tech-researcher");
+        expect(ResolvedProfileSchema.parse(VALID_PROFILE).archetype_ids).toEqual([
+            "tech-researcher",
+        ]);
     });
 
     it("identity_name is optional (blank archetype path)", () => {

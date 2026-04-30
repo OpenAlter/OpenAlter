@@ -1,0 +1,410 @@
+# OpenAlter — Science & Research category
+#
+# Source taxonomy: 600+ canonical entities across 12 sub-domains
+# (Physics, Chemistry, Biology, Math, Geo/Planetary, Astronomy,
+# Climate, Cognitive/Neuro, Linguistics, Psychology, Economics,
+# Sociology/Anthro). See seeded-data document for full hierarchy.
+#
+# Schema constraints: max 12 topics, max 20 keywords per topic,
+# max 10 anti_preferences, max 10 preferred_sources, max 5 blocked_patterns.
+#
+# Topic IDs follow InterestKeySchema regex: /^[a-z][a-z0-9-]{0,63}$/.
+# Keywords prioritize canonical, disambiguated entities (people, concepts,
+# institutions) that produce signal-dense matches on X — not generic terms.
+
+id: science-research
+display_name: Science & Research
+icon: "🔬"
+description: "Peer-reviewed science, academic research, and evidence-based discovery across physics, biology, math, climate, and the social sciences."
+persona: "I follow scientific research with rigor. I want signal from peer-reviewed work, lab announcements, and substantive academic discussion — not pop-science hot takes or ideological framing of evidence."
+
+topics:
+  - id: physics
+    description: "Theoretical and experimental physics — particle physics, condensed matter, quantum mechanics, relativity, and major lab outputs from CERN, Fermilab, LIGO."
+    weight: 0.8
+    keywords:
+      - CERN
+      - LIGO
+      - Fermilab
+      - quantum field theory
+      - Standard Model
+      - Higgs boson
+      - dark matter
+      - gravitational waves
+      - superconductivity
+      - Bell's theorem
+      - Roger Penrose
+      - Edward Witten
+      - Sabine Hossenfelder
+      - Physical Review Letters
+      - arXiv hep
+      - Nature Physics
+      - Frank Wilczek
+      - Carlo Rovelli
+      - condensed matter
+      - particle physics
+
+  - id: chemistry
+    description: "Organic, inorganic, and physical chemistry — catalysis, materials, click chemistry, MOFs, drug discovery, and Nobel-recognized methods."
+    weight: 0.8
+    keywords:
+      - click chemistry
+      - CRISPR-Cas9
+      - metal-organic framework
+      - density functional theory
+      - asymmetric catalysis
+      - directed evolution
+      - Carolyn Bertozzi
+      - Frances Arnold
+      - K. Barry Sharpless
+      - JACS
+      - Angewandte Chemie
+      - Nature Chemistry
+      - George Whitesides
+      - Omar Yaghi
+      - photochemistry
+      - electrochemistry
+      - lithium-ion
+      - polymer chemistry
+      - Roald Hoffmann
+
+  - id: biology-life-sciences
+    description: "Molecular biology, genetics, evolution, immunology, structural biology, and the major institutes shaping modern life-science research."
+    weight: 0.8
+    keywords:
+      - CRISPR
+      - AlphaFold
+      - mRNA
+      - genome sequencing
+      - Jennifer Doudna
+      - Feng Zhang
+      - Svante Pääbo
+      - Katalin Karikó
+      - Broad Institute
+      - EMBL
+      - Wellcome Sanger
+      - Cold Spring Harbor
+      - Howard Hughes Medical Institute
+      - eLife
+      - Cell Press
+      - synthetic biology
+      - structural biology
+      - immunology
+      - evolutionary biology
+      - cell biology
+
+  - id: math-logic
+    description: "Number theory, algebra, geometry, topology, probability, math logic — Fields Medal and Abel Prize winners, IAS, Clay problems."
+    weight: 0.7
+    keywords:
+      - Fields Medal
+      - Abel Prize
+      - Clay Mathematics Institute
+      - Institute for Advanced Study
+      - Terence Tao
+      - Peter Scholze
+      - Maryna Viazovska
+      - June Huh
+      - Riemann hypothesis
+      - Langlands program
+      - Annals of Mathematics
+      - algebraic geometry
+      - number theory
+      - Gödel
+      - category theory
+      - topology
+      - representation theory
+      - probability theory
+      - combinatorics
+      - Quanta Magazine
+
+  - id: geo-planetary
+    description: "Earth sciences, plate tectonics, oceanography, planetary geology, volcanology — USGS, IODP, JPL, and major Earth-system institutions."
+    weight: 0.7
+    keywords:
+      - USGS
+      - JPL
+      - Lamont-Doherty
+      - Woods Hole
+      - Scripps Oceanography
+      - plate tectonics
+      - paleoclimatology
+      - geochemistry
+      - seismology
+      - volcanology
+      - Nature Geoscience
+      - JGR
+      - hydrology
+      - glaciology
+      - Sara Seager
+      - astrobiology
+      - planetary geology
+      - geomorphology
+      - geophysics
+
+  - id: astronomy-astrophysics
+    description: "Observational astronomy, cosmology, exoplanets, black holes — JWST, Hubble, ESO, ALMA, Event Horizon Telescope, and gravitational-wave science."
+    weight: 0.8
+    keywords:
+      - JWST
+      - James Webb
+      - Hubble
+      - ALMA
+      - Event Horizon Telescope
+      - ESO
+      - Vera Rubin Observatory
+      - Andrea Ghez
+      - Reinhard Genzel
+      - Adam Riess
+      - exoplanet
+      - cosmic microwave background
+      - dark energy
+      - gravitational lensing
+      - Astrophysical Journal
+      - MNRAS
+      - Nature Astronomy
+      - black hole
+      - neutron star
+      - cosmology
+
+  - id: climate-atmospheric
+    description: "Climate science, atmospheric chemistry, paleoclimate, IPCC and major climate-modeling centers — peer-reviewed climate research only."
+    weight: 0.9
+    keywords:
+      - IPCC
+      - NOAA
+      - NASA GISS
+      - ECMWF
+      - Hadley Centre
+      - Potsdam Institute
+      - Max Planck Meteorology
+      - Syukuro Manabe
+      - Klaus Hasselmann
+      - Michael Mann
+      - Friederike Otto
+      - Gavin Schmidt
+      - Nature Climate Change
+      - Journal of Climate
+      - climate sensitivity
+      - AMOC
+      - ENSO
+      - tipping points
+      - attribution science
+      - carbon cycle
+
+  - id: cognitive-neuro
+    description: "Cognitive science and neuroscience — fMRI, connectomics, computational neuroscience, consciousness research, memory and attention."
+    weight: 0.7
+    keywords:
+      - Allen Institute
+      - Max Planck Brain Research
+      - HHMI Janelia
+      - BRAIN Initiative
+      - Karl Friston
+      - Stanislas Dehaene
+      - Lisa Feldman Barrett
+      - Christof Koch
+      - Anil Seth
+      - free energy principle
+      - predictive coding
+      - connectomics
+      - optogenetics
+      - default mode network
+      - Nature Neuroscience
+      - Neuron
+      - hippocampus
+      - prefrontal cortex
+      - working memory
+      - consciousness
+
+  - id: linguistics
+    description: "Phonetics, syntax, semantics, sociolinguistics, computational linguistics — academic linguistic research, not language-learning apps."
+    weight: 0.5
+    keywords:
+      - Linguistic Society of America
+      - Max Planck Psycholinguistics
+      - generative grammar
+      - Universal Grammar
+      - Noam Chomsky
+      - Steven Pinker
+      - Barbara Partee
+      - Lera Boroditsky
+      - George Lakoff
+      - Adele Goldberg
+      - phonology
+      - syntax
+      - semantics
+      - sociolinguistics
+      - typology
+      - Optimality Theory
+      - construction grammar
+      - LSA
+      - Linguistic Inquiry
+      - Glossa
+
+  - id: psychology-academic
+    description: "Empirical psychology — replication-aware cognitive, clinical, developmental research. CBT, attachment, behavioral economics, NOT pop psychology or self-help."
+    weight: 0.7
+    keywords:
+      - Daniel Kahneman
+      - Amos Tversky
+      - Carol Dweck
+      - Lisa Feldman Barrett
+      - Brian Nosek
+      - Jonathan Haidt
+      - Aaron Beck
+      - Marsha Linehan
+      - APS
+      - Center for Open Science
+      - replication crisis
+      - Big Five
+      - prospect theory
+      - heuristics and biases
+      - cognitive behavioral therapy
+      - dialectical behavior therapy
+      - attachment theory
+      - working memory model
+      - Psychological Science
+      - JPSP
+
+  - id: economics-academic
+    description: "Academic economics — micro, macro, econometrics, behavioral, NBER and AEA-affiliated research. Not market commentary or financial punditry."
+    weight: 0.7
+    keywords:
+      - NBER
+      - AEA
+      - American Economic Review
+      - Econometrica
+      - QJE
+      - Daron Acemoglu
+      - Claudia Goldin
+      - Raj Chetty
+      - Esther Duflo
+      - Thomas Piketty
+      - Emmanuel Saez
+      - Joshua Angrist
+      - Guido Imbens
+      - Paul Krugman
+      - randomized controlled trial
+      - causal inference
+      - mechanism design
+      - endogenous growth
+      - Sveriges Riksbank Prize
+      - John Bates Clark Medal
+
+  - id: sociology-anthropology
+    description: "Sociology, cultural and biological anthropology, archaeology — academic field research and theory, not opinion essays on social issues."
+    weight: 0.6
+    keywords:
+      - American Sociological Review
+      - American Journal of Sociology
+      - American Anthropologist
+      - Pew Research
+      - Pierre Bourdieu
+      - Saskia Sassen
+      - Mark Granovetter
+      - Patricia Hill Collins
+      - Eduardo Viveiros de Castro
+      - Philippe Descola
+      - ethnography
+      - network analysis
+      - social stratification
+      - kinship studies
+      - paleoanthropology
+      - archaeology
+      - Wenner-Gren
+      - EHESS
+      - Max Planck Social Anthropology
+      - Current Anthropology
+
+# Anti-preferences — sent to L2 categorizer as additional context.
+# Targets: pseudoscience, ideologically-framed "science", and engagement-bait
+# disguised as research. NOT a category override (L2 enum is hardcoded);
+# free strings telling L2 "also filter content matching these patterns."
+anti_preferences:
+  - "pseudoscience and 'alternative' science framing"
+  - "anti-vaccine misinformation"
+  - "climate change denial"
+  - "evolution denial and intelligent design"
+  - "'scientists are hiding the truth' conspiracy framing"
+  - "single-study sensationalism without replication context"
+  - "ideologically motivated rejection of peer review"
+  - "ancient aliens and pseudo-archaeology"
+  - "homeopathy, biorezonance, and wellness pseudoscience"
+  - "AI hype masquerading as scientific breakthrough"
+
+# Preferred sources — high-signal X accounts and journal feeds.
+# Capped at 10 per archetype schema; the wizard suggests these and the
+# operator can add more in /filters → Sources.
+preferred_sources:
+  - platform: x
+    source_type: account
+    source_id: nature
+    name: "Nature"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: sciencemagazine
+    name: "Science Magazine"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: QuantaMagazine
+    name: "Quanta Magazine"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: NatureNews
+    name: "Nature News"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: sciam
+    name: "Scientific American"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: NewScientist
+    name: "New Scientist"
+    priority: medium
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: PNASNews
+    name: "PNAS"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: TheLancet
+    name: "The Lancet"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: NEJM
+    name: "New England Journal of Medicine"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: arxiv
+    name: "arXiv"
+    priority: high
+    boost: 0.1
+
+# L1 hard blocks — exact substring matches. Targets the most viral
+# pseudoscience and engagement-bait phrasings that signal low-signal content.
+blocked_patterns:
+  - "scientists are hiding"
+  - "they don't want you to know"
+  - "what your doctor won't tell you"
+  - "shocking new study reveals"
+  - "the truth about [insert science topic]"
+
+tone: technical

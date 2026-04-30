@@ -1,0 +1,409 @@
+# OpenAlter — Business, Management & Investing category
+#
+# Source taxonomy: Global business and investment ontology — Fortune 500
+# corporates, management methodologies, economic schools, capital markets,
+# venture capital and private equity, financial regulators, investment
+# legends, business media, behavioral economics, regulated cryptoassets.
+#
+# Schema constraints: max 12 topics, max 20 keywords per topic, max 10
+# anti_preferences, max 10 preferred_sources, max 5 blocked_patterns.
+#
+# Design: cryptoassets gets its own topic (regulated infrastructure only,
+# excluding speculation); Czech/CEE corporates and VC are split into
+# separate topics from global, since the persona reads both.
+
+id: business-management
+display_name: Business, Management & Investing
+icon: "📈"
+description: "Global corporates, evidence-based management, capital markets, and serious investment analysis — academic economics and institutional finance, not get-rich-quick gurus or crypto pump shilling."
+persona: "I follow business and investing with rigor. I want corporate earnings reporting, peer-reviewed economics, established VC and PE deal flow, and academic management research — not Andrew Tate, hustle bros, MLM pitches, or meme-coin maximalism."
+
+topics:
+  - id: global-corporates-tmt-finance
+    description: "Global corporate landscape — TMT mega-caps, financial institutions, energy, healthcare, consumer goods conglomerates."
+    weight: 0.7
+    keywords:
+      - Apple
+      - Microsoft
+      - Alphabet
+      - Nvidia
+      - Amazon
+      - Meta
+      - TSMC
+      - Tencent
+      - Berkshire Hathaway
+      - JPMorgan
+      - Goldman Sachs
+      - BlackRock
+      - Vanguard
+      - ExxonMobil
+      - Saudi Aramco
+      - LVMH
+      - Nestlé
+      - Johnson & Johnson
+      - Walmart
+      - Eli Lilly
+
+  - id: czech-cee-corporates
+    description: "Czech and CEE corporate powerhouses — energy, banking, automotive, software unicorns, regional industrial holdings."
+    weight: 0.7
+    keywords:
+      - ČEZ
+      - Komerční banka
+      - Česká spořitelna
+      - ČSOB
+      - PPF
+      - EPH
+      - Agrofert
+      - Škoda Auto
+      - Avast
+      - Gen Digital
+      - Kofola
+      - Rohlík
+      - Productboard
+      - Apify
+      - CSG
+      - KKCG
+      - Alza.cz
+      - Notino
+      - Dr. Max
+      - Allegro
+
+  - id: management-strategy-frameworks
+    description: "Strategic management thought — Drucker, Porter, Christensen, Blue Ocean, McKinsey 7S, BCG matrix, Net Positive, balanced scorecard."
+    weight: 0.6
+    keywords:
+      - Peter Drucker
+      - Michael Porter
+      - Porter's Five Forces
+      - Clayton Christensen
+      - Blue Ocean Strategy
+      - Ansoff Matrix
+      - BCG matrix
+      - SWOT analysis
+      - PESTEL analysis
+      - Value Chain Analysis
+      - VRIO Framework
+      - Core Competencies
+      - Balanced Scorecard
+      - McKinsey 7S
+      - Net Positive
+      - Disruptive Innovation
+      - Dual Transformation
+      - OGSM Framework
+      - AFI Framework
+      - Value Net Model
+
+  - id: operations-quality-methodologies
+    description: "Operational excellence frameworks — lean, Six Sigma, Theory of Constraints, agile, Scrum, OKRs, Kanban, Toyota Production System."
+    weight: 0.5
+    keywords:
+      - Lean
+      - Six Sigma
+      - Eliyahu Goldratt
+      - Theory of Constraints
+      - W. Edwards Deming
+      - Kaizen
+      - Kanban
+      - Total Quality Management
+      - PDCA cycle
+      - Just-in-Time
+      - Toyota Production System
+      - Poka-Yoke
+      - Value Stream Mapping
+      - 5S system
+      - agile methodology
+      - Scrum framework
+      - OKR
+      - Kotter's 8 Steps
+      - ADKAR model
+      - Lean Startup
+
+  - id: economic-schools
+    description: "Academic economics — Classical, Keynesian, Monetarist, Austrian, Behavioral schools; macroeconomic theory and history of thought."
+    weight: 0.6
+    keywords:
+      - Adam Smith
+      - David Ricardo
+      - John Maynard Keynes
+      - Milton Friedman
+      - Friedrich Hayek
+      - Joseph Schumpeter
+      - Paul Samuelson
+      - Joseph Stiglitz
+      - Paul Krugman
+      - Esther Duflo
+      - Daron Acemoglu
+      - Claudia Goldin
+      - Thomas Piketty
+      - Raj Chetty
+      - Comparative Advantage
+      - Phillips Curve
+      - General Equilibrium
+      - Creative Destruction
+      - NBER
+      - American Economic Review
+
+  - id: behavioral-economics-finance
+    description: "Behavioral economics and finance — Kahneman, Tversky, Thaler heuristics-and-biases tradition, Prospect Theory, market irrationality."
+    weight: 0.6
+    keywords:
+      - Daniel Kahneman
+      - Amos Tversky
+      - Richard Thaler
+      - Prospect Theory
+      - Nudge Theory
+      - Bounded Rationality
+      - System 1 and System 2
+      - loss aversion
+      - anchoring bias
+      - confirmation bias
+      - hindsight bias
+      - availability heuristic
+      - endowment effect
+      - sunk cost fallacy
+      - disposition effect
+      - overconfidence bias
+      - mental accounting
+      - herding behavior
+      - framing effect
+      - heuristic simplification
+
+  - id: capital-markets-instruments
+    description: "Global stock and derivatives exchanges, traditional and alternative instruments — equities, bonds, ETFs, futures, options, indices."
+    weight: 0.6
+    keywords:
+      - NYSE
+      - Nasdaq
+      - LSE
+      - Euronext
+      - Deutsche Börse
+      - Tokyo Stock Exchange
+      - Hong Kong Stock Exchange
+      - CME Group
+      - CBOE
+      - BCPP
+      - Vanguard ETFs
+      - BlackRock iShares
+      - SPDR S&P 500
+      - Invesco QQQ
+      - VIX
+      - sovereign wealth fund
+      - hedge fund
+      - corporate bond
+      - mortgage-backed security
+      - MSCI
+
+  - id: venture-capital-private-equity
+    description: "Early-stage and growth VC, global PE buyout titans, regional CEE funds — Sequoia, Andreessen Horowitz, KKR, Blackstone, Credo, Kaya."
+    weight: 0.7
+    keywords:
+      - Sequoia Capital
+      - Andreessen Horowitz
+      - Benchmark Capital
+      - Accel
+      - Index Ventures
+      - Y Combinator
+      - Founders Fund
+      - KKR
+      - Blackstone
+      - Carlyle Group
+      - Apollo Global
+      - Silver Lake
+      - Thoma Bravo
+      - Vista Equity
+      - EQT Partners
+      - Credo Ventures
+      - Kaya VC
+      - J&T Ventures
+      - Inven Capital
+      - Reflex Capital
+
+  - id: investment-legends-analysts
+    description: "Value-investing pioneers, macro hedge fund titans, modern activists, institutional commentators — Buffett, Soros, Dalio, Damodaran, Taleb, Burry."
+    weight: 0.6
+    keywords:
+      - Warren Buffett
+      - Charlie Munger
+      - John Bogle
+      - Peter Lynch
+      - Benjamin Graham
+      - Howard Marks
+      - Joel Greenblatt
+      - Ray Dalio
+      - George Soros
+      - Stanley Druckenmiller
+      - Bill Ackman
+      - Michael Burry
+      - Jim Simons
+      - Carl Icahn
+      - Aswath Damodaran
+      - Robert Shiller
+      - Eugene Fama
+      - Nassim Taleb
+      - Mohamed El-Erian
+      - Hindenburg Research
+
+  - id: financial-regulators-frameworks
+    description: "Central banks, conduct regulators, accounting and banking standards — Fed, ECB, ČNB, SEC, ESMA, Basel III, IFRS, MiCA, GDPR."
+    weight: 0.6
+    keywords:
+      - Federal Reserve
+      - European Central Bank
+      - Bank of England
+      - ČNB
+      - Bank of Japan
+      - PBOC
+      - SEC
+      - CFTC
+      - FCA
+      - BaFin
+      - ESMA
+      - FINMA
+      - Basel III
+      - MiFID II
+      - IFRS
+      - US GAAP
+      - Dodd-Frank
+      - Sarbanes-Oxley
+      - GDPR
+      - MiCA Regulation
+
+  - id: cryptoassets-regulated
+    description: "Foundational protocols and regulated crypto infrastructure — Bitcoin, Ethereum, regulated stablecoins (USDC), L2 scaling, institutional custody. Speculation excluded."
+    weight: 0.5
+    keywords:
+      - Bitcoin
+      - Ethereum
+      - Solana
+      - USDC
+      - Chainlink
+      - Polkadot
+      - Avalanche
+      - Coinbase
+      - Kraken
+      - Bitstamp
+      - Trezor
+      - Ledger
+      - Chainalysis
+      - BitGo
+      - Arbitrum
+      - Optimism
+      - Polygon
+      - Lightning Network
+      - proof of stake
+      - zero-knowledge proof
+
+  - id: business-media-education
+    description: "Premier financial journalism and elite business schools — WSJ, FT, Bloomberg, Economist, HBR, Wharton, INSEAD, IMD, Stanford GSB."
+    weight: 0.5
+    keywords:
+      - Wall Street Journal
+      - Financial Times
+      - Bloomberg
+      - The Economist
+      - Forbes
+      - Fortune
+      - Reuters
+      - Barron's
+      - PitchBook
+      - CNBC
+      - Morningstar
+      - Harvard Business Review
+      - MIT Sloan Management Review
+      - MIT Technology Review
+      - Wharton
+      - INSEAD
+      - IMD
+      - Chicago Booth
+      - Stanford GSB
+      - Mediář.cz
+
+# Anti-preferences — VALUE DECISIONS. Targets the entire excluded matrix
+# from the source taxonomy: MLMs, get-rich-quick gurus, speculative scams,
+# crypto pump-and-dump shilling, hustle culture, and Czech regional frauds.
+anti_preferences:
+  - "MLM and pyramid scheme content (Amway, Herbalife, doTERRA, Lularoe)"
+  - "get-rich-quick gurus (Tai Lopez, Andrew Tate, Iman Gadzhi, Grant Cardone)"
+  - "high-ticket-closer and 'high-income skill' course pitches"
+  - "crypto pump-and-dump shilling and meme coin promotion"
+  - "rug pull, NFT speculation, and Web3 maximalism content"
+  - "dropshipping and Amazon FBA passive-income hype"
+  - "hustle culture and toxic productivity content"
+  - "Robert Kiyosaki style alarmism and end-of-fiat doom posting"
+  - "AI investment-influencer hype without substance"
+  - "Czech regional fraud schemes (Growing Way, Premiot, Arca Capital, Xixoio)"
+
+# Preferred sources — premier institutional finance and business journalism.
+preferred_sources:
+  - platform: x
+    source_type: account
+    source_id: FT
+    name: "Financial Times"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: business
+    name: "Bloomberg"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: WSJ
+    name: "Wall Street Journal"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: TheEconomist
+    name: "The Economist"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: ReutersBiz
+    name: "Reuters Business"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: HarvardBiz
+    name: "Harvard Business Review"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: MorningstarInc
+    name: "Morningstar"
+    priority: medium
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: PitchBook
+    name: "PitchBook"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: ekonom_cz
+    name: "Ekonom"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: Patriacz
+    name: "Patria.cz"
+    priority: medium
+    boost: 0.1
+
+# L1 hard blocks — exact substring phrases signaling get-rich-quick or
+# crypto pump shilling.
+blocked_patterns:
+  - "this is financial advice"
+  - "next 100x gem"
+  - "passive income system"
+  - "fire your boss"
+  - "make money while you sleep"
+
+tone: technical

@@ -99,7 +99,7 @@ function readFilters(configDir: string): FiltersConfig {
 }
 
 const BASE_PROFILE: ResolvedProfile = {
-    archetype_id: "tech-researcher",
+    archetype_ids: ["tech-researcher"],
     identity_name: "Alex",
     self_description: "Engineer focused on distributed systems and applied security.",
     topics: [
@@ -172,7 +172,7 @@ describe("applyOnboarding — happy path", () => {
 
     it("blank archetype (no topics, no sources) applies cleanly", async () => {
         const blank: ResolvedProfile = {
-            archetype_id: "blank",
+            archetype_ids: ["blank"],
             self_description: "",
             topics: [],
             anti_preferences: [],
@@ -278,7 +278,7 @@ describe("applyOnboarding — merge strategy (§8)", () => {
 
         const other: ResolvedProfile = {
             ...BASE_PROFILE,
-            archetype_id: "news-generalist",
+            archetype_ids: ["news-generalist"],
             topics: [{ id: "world-news", description: "World news", weight: 0.7, keywords: ["reuters"] }],
             anti_preferences: ["celebrity drama"],
             preferred_sources: [],
@@ -315,7 +315,7 @@ describe("resetOnboarding", () => {
             audit: h.audit,
             configDir: h.configDir,
         });
-        await resetOnboarding("tech-researcher", false, {
+        await resetOnboarding(["tech-researcher"], false, {
             configManager: h.configManager,
             db: h.db,
             audit: h.audit,
@@ -347,7 +347,7 @@ describe("resetOnboarding", () => {
             return f;
         });
 
-        await resetOnboarding("tech-researcher", true, {
+        await resetOnboarding(["tech-researcher"], true, {
             configManager: h.configManager,
             db: h.db,
             audit: h.audit,
@@ -360,5 +360,166 @@ describe("resetOnboarding", () => {
         expect(f.layer3.interests["distributed-systems"]).toBeUndefined();
 
         expect(h.db.getOnboardingSeedsByArchetype("tech-researcher")).toHaveLength(0);
+    });
+});
+
+describe("applyOnboarding — multi-archetype + path metadata", () => {
+    it("multi-id apply writes both archetype fields and tags seeds under the primary", async () => {
+        const profile: ResolvedProfile = {
+            ...BASE_PROFILE,
+            archetype_ids: ["tech-researcher", "news-generalist"],
+            path: "C",
+        };
+        const out = await applyOnboarding(profile, {
+            configManager: h.configManager,
+            db: h.db,
+            audit: h.audit,
+            configDir: h.configDir,
+        });
+        expect(out.kind).toBe("ok");
+
+        const op = readOperator(h.configDir);
+        expect(op.onboarding?.archetype_ids).toEqual([
+            "tech-researcher",
+            "news-generalist",
+        ]);
+        // Legacy mirror is the first ID
+        expect(op.onboarding?.archetype_id).toBe("tech-researcher");
+        expect(op.onboarding?.path).toBe("C");
+
+        // UNIQUE(kind, key) on onboarding_seeds: each seed carries one
+        // archetype tag (the primary). Reset iterates archetype_ids but
+        // only the primary returns rows.
+        const techSeeds = h.db.getOnboardingSeedsByArchetype("tech-researcher");
+        const newsSeeds = h.db.getOnboardingSeedsByArchetype("news-generalist");
+        expect(techSeeds.length).toBeGreaterThan(0);
+        expect(newsSeeds.length).toBe(0);
+    });
+
+    it("Path B sentinel archetype_ids skip YAML validation but still seed", async () => {
+        const profile: ResolvedProfile = {
+            ...BASE_PROFILE,
+            archetype_ids: ["imported-chatgpt"],
+            path: "B",
+            import_meta: { source_label: "chatgpt", schema_version: 1 },
+        };
+        const out = await applyOnboarding(profile, {
+            configManager: h.configManager,
+            db: h.db,
+            audit: h.audit,
+            configDir: h.configDir,
+        });
+        expect(out.kind).toBe("ok");
+
+        const op = readOperator(h.configDir);
+        expect(op.onboarding?.archetype_id).toBe("imported-chatgpt");
+        expect(op.onboarding?.path).toBe("B");
+
+        // Seeds are tagged against the sentinel ID — reset with wipe_seeds
+        // for "imported-chatgpt" still works because the seed table doesn't
+        // require a YAML to exist for the tag.
+        const seeds = h.db.getOnboardingSeedsByArchetype("imported-chatgpt");
+        expect(seeds.length).toBeGreaterThan(0);
+    });
+
+    it("epistemic_seeds merge into identity.values.epistemic, capped at 10", async () => {
+        const profile: ResolvedProfile = {
+            ...BASE_PROFILE,
+            epistemic_seeds: [
+                "avoid hype-driven claims",
+                "prefer falsifiable predictions",
+                "downrank doom-saying without evidence",
+            ],
+        };
+        const out = await applyOnboarding(profile, {
+            configManager: h.configManager,
+            db: h.db,
+            audit: h.audit,
+            configDir: h.configDir,
+        });
+        expect(out.kind).toBe("ok");
+
+        const op = readOperator(h.configDir);
+        expect(op.identity.values.epistemic).toContain(
+            "avoid hype-driven claims",
+        );
+        expect(op.identity.values.epistemic).toContain(
+            "prefer falsifiable predictions",
+        );
+        expect(op.identity.values.epistemic.length).toBeLessThanOrEqual(10);
+    });
+
+    it("epistemic_seeds set-merge with prior values does not duplicate", async () => {
+        // Prior epistemic value present
+        await h.configManager.update("operator", (draft) => {
+            const op = draft as OperatorConfig;
+            op.identity.values.epistemic = ["avoid hype-driven claims"];
+            return op;
+        });
+
+        const profile: ResolvedProfile = {
+            ...BASE_PROFILE,
+            epistemic_seeds: [
+                "avoid hype-driven claims",
+                "prefer falsifiable predictions",
+            ],
+        };
+        await applyOnboarding(profile, {
+            configManager: h.configManager,
+            db: h.db,
+            audit: h.audit,
+            configDir: h.configDir,
+        });
+
+        const op = readOperator(h.configDir);
+        const ep = op.identity.values.epistemic;
+        const hypeCount = ep.filter((v) => v === "avoid hype-driven claims").length;
+        expect(hypeCount).toBe(1);
+        expect(ep).toContain("prefer falsifiable predictions");
+    });
+});
+
+describe("resetOnboarding — multi-archetype", () => {
+    it("wipe_seeds iterates every archetype_id and removes their union", async () => {
+        const profile: ResolvedProfile = {
+            ...BASE_PROFILE,
+            archetype_ids: ["tech-researcher", "news-generalist"],
+            path: "C",
+        };
+        await applyOnboarding(profile, {
+            configManager: h.configManager,
+            db: h.db,
+            audit: h.audit,
+            configDir: h.configDir,
+        });
+
+        const result = await resetOnboarding(
+            ["tech-researcher", "news-generalist"],
+            true,
+            {
+                configManager: h.configManager,
+                db: h.db,
+                audit: h.audit,
+                configDir: h.configDir,
+            },
+        );
+        expect(result.ok).toBe(true);
+        expect(result.wiped_counts).toBeDefined();
+
+        // Both archetypes' seed rows are gone
+        expect(h.db.getOnboardingSeedsByArchetype("tech-researcher")).toHaveLength(0);
+        expect(h.db.getOnboardingSeedsByArchetype("news-generalist")).toHaveLength(0);
+
+        // Filters wiped
+        const f = readFilters(h.configDir);
+        expect(f.layer1.muted_keywords).not.toContain("follow for follow");
+        expect(f.layer3.interests["distributed-systems"]).toBeUndefined();
+
+        // Operator yaml flag cleared
+        const op = readOperator(h.configDir);
+        expect(op.onboarding?.completed_at).toBeNull();
+        expect(op.onboarding?.archetype_ids).toEqual([]);
+        expect(op.onboarding?.archetype_id).toBeNull();
+        expect(op.onboarding?.path).toBeNull();
     });
 });

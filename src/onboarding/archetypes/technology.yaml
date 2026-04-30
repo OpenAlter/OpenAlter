@@ -1,0 +1,412 @@
+# OpenAlter — Technology category
+#
+# Source taxonomy: AI labs, programming languages, hardware/semiconductors,
+# consumer electronics, cloud, cybersecurity, robotics, space, fintech,
+# telecom, quantum, biotech, gaming, edtech, energy. See seeded-data
+# document for full hierarchy.
+#
+# Schema constraints: max 12 topics, max 20 keywords per topic,
+# max 10 anti_preferences, max 10 preferred_sources, max 5 blocked_patterns.
+#
+# Design choice: 12 topics consolidated from the source's 14+ groups —
+# AI labs and AI concepts merged into one (signal-dense), consumer
+# electronics merged with hardware to free a slot for biotech and
+# energy/climate-tech. Gaming kept distinct (signals differ from rest).
+# Quantum and robotics each get their own topic (high signal density,
+# distinct communities on X).
+
+id: technology
+display_name: Technology
+icon: "💻"
+description: "AI labs, programming, semiconductors, robotics, quantum, space, biotech, cybersecurity — substantive technical work, not consumer-electronics rumor or hype."
+persona: "I follow technology with depth. I want lab releases, paper drops, infrastructure announcements, and engineering write-ups — not influencer takes, leaked specs, or AI-product hype cycles."
+
+topics:
+  - id: ai-ml-research
+    description: "Frontier AI labs and core ML research — model releases, alignment work, capability evaluations, and papers from labs like Anthropic, OpenAI, DeepMind, FAIR, Mistral, DeepSeek."
+    weight: 0.9
+    keywords:
+      - Anthropic
+      - OpenAI
+      - DeepMind
+      - Meta FAIR
+      - Mistral
+      - DeepSeek
+      - Hugging Face
+      - transformer
+      - RLHF
+      - Constitutional AI
+      - mixture of experts
+      - chain-of-thought
+      - retrieval-augmented generation
+      - foundation model
+      - alignment
+      - mechanistic interpretability
+      - Andrej Karpathy
+      - Yann LeCun
+      - Demis Hassabis
+      - Dario Amodei
+
+  - id: programming-software
+    description: "Programming languages, compilers, OSS infrastructure, dev tools — Rust, Go, Python, TypeScript, Linux kernel, databases, distributed systems."
+    weight: 0.8
+    keywords:
+      - Rust
+      - Go
+      - TypeScript
+      - Python
+      - Zig
+      - LLVM
+      - Linux kernel
+      - PostgreSQL
+      - SQLite
+      - Redis
+      - Kafka
+      - Kubernetes
+      - WebAssembly
+      - Linus Torvalds
+      - Brendan Eich
+      - GitHub
+      - JetBrains
+      - Bun
+      - Deno
+      - eBPF
+
+  - id: semiconductors-hardware
+    description: "Chip design, foundries, packaging — Nvidia, TSMC, ASML, AMD, Apple Silicon, RISC-V, advanced lithography, HBM, accelerators."
+    weight: 0.8
+    keywords:
+      - Nvidia
+      - TSMC
+      - ASML
+      - AMD
+      - Apple Silicon
+      - Intel
+      - Broadcom
+      - Cerebras
+      - Groq
+      - Tenstorrent
+      - RISC-V
+      - HBM
+      - EUV lithography
+      - FinFET
+      - gate-all-around
+      - Jensen Huang
+      - Lisa Su
+      - Jim Keller
+      - CUDA
+      - chip packaging
+
+  - id: cloud-infrastructure
+    description: "Hyperscaler infrastructure, edge networks, dev platforms — AWS, Azure, GCP, Cloudflare, CoreWeave, Vercel, distributed systems engineering."
+    weight: 0.7
+    keywords:
+      - AWS
+      - Azure
+      - Google Cloud
+      - Cloudflare
+      - CoreWeave
+      - Lambda Labs
+      - Vercel
+      - Netlify
+      - Fastly
+      - Akamai
+      - data center
+      - GPU cluster
+      - Kubernetes
+      - service mesh
+      - distributed systems
+      - edge computing
+      - serverless
+      - observability
+      - HashiCorp
+      - Terraform
+
+  - id: cybersecurity
+    description: "Vulnerability research, threat intel, post-quantum crypto, zero-trust — Bellingcat-style OSINT, CVE disclosures, red-team work, incident response."
+    weight: 0.7
+    keywords:
+      - CVE
+      - zero-day
+      - Project Zero
+      - Mandiant
+      - CrowdStrike
+      - Palo Alto Networks
+      - Wiz
+      - Snyk
+      - OWASP
+      - post-quantum cryptography
+      - zero trust
+      - end-to-end encryption
+      - public key cryptography
+      - elliptic curve
+      - red team
+      - bug bounty
+      - Bruce Schneier
+      - threat intel
+      - ransomware
+      - supply chain attack
+
+  - id: robotics-autonomous
+    description: "Humanoid robots, autonomous vehicles, drone systems, manipulation, sim-to-real — Boston Dynamics, Figure, Waymo, Tesla AI, Wayve, ROS."
+    weight: 0.7
+    keywords:
+      - Boston Dynamics
+      - Figure AI
+      - Agility Robotics
+      - Unitree
+      - 1X Technologies
+      - Tesla Optimus
+      - Waymo
+      - Cruise
+      - Wayve
+      - Mobileye
+      - SLAM
+      - LiDAR
+      - ROS
+      - manipulation
+      - imitation learning
+      - sim-to-real
+      - end-to-end driving
+      - Sebastian Thrun
+      - Daniela Rus
+      - Marc Raibert
+
+  - id: space-tech
+    description: "Launch, satellites, space science missions — SpaceX, Rocket Lab, Blue Origin, Starlink, NASA/ESA missions, propulsion."
+    weight: 0.7
+    keywords:
+      - SpaceX
+      - Starship
+      - Falcon 9
+      - Blue Origin
+      - Rocket Lab
+      - Starlink
+      - NASA
+      - ESA
+      - JAXA
+      - ISRO
+      - JWST
+      - Artemis program
+      - methalox
+      - reusable rocket
+      - CubeSat
+      - geostationary orbit
+      - Hall-effect thruster
+      - Gwynne Shotwell
+      - Peter Beck
+      - Planet Labs
+
+  - id: quantum-computing
+    description: "Qubit hardware, error correction, quantum algorithms, post-quantum cryptography — IBM, Google Quantum, IonQ, PsiQuantum, Pasqal, Quantinuum."
+    weight: 0.6
+    keywords:
+      - IBM Quantum
+      - Google Quantum AI
+      - IonQ
+      - Quantinuum
+      - PsiQuantum
+      - Pasqal
+      - QuEra
+      - Rigetti
+      - Xanadu
+      - surface code
+      - quantum error correction
+      - superconducting qubit
+      - trapped ion
+      - photonic qubit
+      - Shor's algorithm
+      - quantum supremacy
+      - John Preskill
+      - variational quantum eigensolver
+      - quantum advantage
+      - logical qubit
+
+  - id: biotech-healthtech
+    description: "Sequencing, gene editing, mRNA platforms, BCI, computational drug discovery — Illumina, Moderna, Recursion, Neuralink, Isomorphic Labs."
+    weight: 0.7
+    keywords:
+      - Illumina
+      - Oxford Nanopore
+      - 10x Genomics
+      - Moderna
+      - BioNTech
+      - Ginkgo Bioworks
+      - Recursion
+      - Insitro
+      - Tempus AI
+      - Isomorphic Labs
+      - Neuralink
+      - Synchron
+      - CRISPR
+      - mRNA
+      - AlphaFold
+      - synthetic biology
+      - gene therapy
+      - long-read sequencing
+      - brain-computer interface
+      - Verily
+
+  - id: gaming-interactive
+    description: "Game engines, GPU rendering, real-time graphics, VR/AR hardware — Unreal, Unity, Vulkan, ray tracing, Quest, Vision Pro, esports infrastructure."
+    weight: 0.5
+    keywords:
+      - Unreal Engine
+      - Unity
+      - Godot
+      - DirectX
+      - Vulkan
+      - ray tracing
+      - DLSS
+      - Quest
+      - Vision Pro
+      - PlayStation
+      - Xbox
+      - Steam
+      - Valve
+      - Epic Games
+      - Tim Sweeney
+      - John Carmack
+      - cloud gaming
+      - GPU rendering
+      - shader
+      - real-time graphics
+
+  - id: energy-climate-tech
+    description: "Battery chemistry, fusion, grid-scale storage, EV powertrains — CATL, QuantumScape, Commonwealth Fusion, Helion, Form Energy, solid-state."
+    weight: 0.7
+    keywords:
+      - CATL
+      - LG Energy Solution
+      - Northvolt
+      - QuantumScape
+      - Form Energy
+      - Commonwealth Fusion
+      - Helion Energy
+      - TAE Technologies
+      - Climeworks
+      - Carbon Engineering
+      - solid-state battery
+      - lithium iron phosphate
+      - tokamak
+      - stellarator
+      - inertial confinement fusion
+      - direct air capture
+      - vehicle-to-grid
+      - green hydrogen
+      - perovskite
+      - grid storage
+
+  - id: telecom-networking
+    description: "5G/6G, Open RAN, satellite backhaul, submarine cables — Ericsson, Nokia, network slicing, the physical layer of the internet."
+    weight: 0.5
+    keywords:
+      - 5G
+      - 6G
+      - Open RAN
+      - MIMO
+      - network slicing
+      - Wi-Fi 7
+      - Bluetooth LE Audio
+      - Starlink
+      - submarine cable
+      - Ericsson
+      - Nokia
+      - Cisco
+      - Arista
+      - Juniper
+      - LoRaWAN
+      - NB-IoT
+      - SD-WAN
+      - 3GPP
+      - ETSI
+      - software-defined networking
+
+# Anti-preferences — slop patterns common in tech-adjacent content.
+# Targets influencer hype, leaked-spec rumors, and engagement-driven
+# AI doom/utopia takes. Free strings sent to L2 as filter context.
+anti_preferences:
+  - "AI hype threads with no technical substance"
+  - "leaked spec rumors and unconfirmed device leaks"
+  - "AGI doom/utopia engagement bait"
+  - "crypto pump and pump-adjacent shilling"
+  - "growth-hack tutorials disguised as tech advice"
+  - "billionaire CEO worship and personality cult"
+  - "low-effort 'X is dead' / 'Y is the future' takes"
+  - "screenshot-of-screenshot tech gossip"
+  - "founder mode and hustle-culture content"
+  - "AI-generated thread spam ('🧵 1/...')"
+
+# Preferred sources — high-signal accounts spanning research labs,
+# core engineering blogs, and substantive analysts.
+preferred_sources:
+  - platform: x
+    source_type: account
+    source_id: AnthropicAI
+    name: "Anthropic"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: OpenAI
+    name: "OpenAI"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: GoogleDeepMind
+    name: "Google DeepMind"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: huggingface
+    name: "Hugging Face"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: arxiv
+    name: "arXiv"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: karpathy
+    name: "Andrej Karpathy"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: nvidia
+    name: "Nvidia"
+    priority: medium
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: SpaceX
+    name: "SpaceX"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: TechReview
+    name: "MIT Technology Review"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: arstechnica
+    name: "Ars Technica"
+    priority: high
+    boost: 0.15
+
+# L1 hard blocks — high-velocity tech-influencer phrases. Capped at 5.
+blocked_patterns:
+  - "this changes everything"
+  - "breaking: AI just"
+  - "🧵 thread:"
+  - "wait until you see"
+  - "nobody is talking about"
+
+tone: technical

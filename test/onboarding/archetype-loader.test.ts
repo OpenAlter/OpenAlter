@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Shell 17 M2 — ArchetypeLoader unit tests.
+ * ArchetypeLoader unit tests.
  *
  * Covers:
- *   - Loads the 6 bundled archetypes from the real default directory
+ *   - Loads the 7 bundled archetypes from the real default directory
+ *     (6 Path C categories + the Path A "blank" baseline)
  *   - Fails fast on corrupt YAML, on duplicate id, on missing directory
  *   - Empty directory throws (no silent success)
  *   - list() and getById() are defensive-copied — mutations don't leak back
@@ -44,15 +45,21 @@ tone: mixed
 `;
 
 describe("ArchetypeLoader", () => {
-    it("loads the 6 bundled archetypes from the default directory", async () => {
+    it("loads the 7 bundled archetypes from the default directory", async () => {
         const loader = new ArchetypeLoader();
         await loader.loadAll();
         const list = loader.list();
-        expect(list).toHaveLength(6);
+        expect(list).toHaveLength(7);
         const ids = list.map((a) => a.id);
         expect(ids).toEqual(ids.slice().sort());
+        // Path A baseline + the 6 Path C categories
         expect(ids).toContain("blank");
-        expect(ids).toContain("tech-researcher");
+        expect(ids).toContain("technology");
+        expect(ids).toContain("science-research");
+        expect(ids).toContain("history");
+        expect(ids).toContain("health-medicine");
+        expect(ids).toContain("quality-news");
+        expect(ids).toContain("business-management");
     });
 
     it("throws on duplicate id across two files", async () => {

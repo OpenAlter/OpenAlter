@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated_at": "2026-04-30T16:21:51.292Z",
+  "generated_at": "2026-04-30T21:11:08.939Z",
   "generator": "shell-integrity-gen v1.0",
   "entries": {
     "source": {
@@ -9,8 +9,8 @@
         "size": 3395
       },
       "src/config/defaults.ts": {
-        "sha256": "11d63bf91ebd6ee03f17064f06f287d22fe1f7bdf4b28d5888087d22b231a0e9",
-        "size": 4077
+        "sha256": "c2455721873c0dd006551c7963e911aa77fcf64aca168fdbb5287392b64578b3",
+        "size": 4102
       },
       "src/config/errors.ts": {
         "sha256": "245559dbf7fc24022d3fdd4097ccbd2fb3c34b291a471420290886022beb319f",
@@ -29,8 +29,8 @@
         "size": 1718
       },
       "src/config/schemas.ts": {
-        "sha256": "1ca76550924aa2e9045700251f4c4e3c27d229180285bd02238d4714ebd521d4",
-        "size": 22187
+        "sha256": "07b3cbc1a19b76255f1ed211bb87e85f17fefdaacc02a0719d02d58b8299e569",
+        "size": 22914
       },
       "src/core/audit.ts": {
         "sha256": "dd68c26b71381cc6a307b613dd9df16c393710b2caa288fa4b342600fd465bb7",
@@ -161,8 +161,8 @@
         "size": 6840
       },
       "src/onboarding/applier.ts": {
-        "sha256": "443e43710d3d043cdb27de5c6ad42adbb09af6199a5bd6f52639e11eab4fcb3c",
-        "size": 14489
+        "sha256": "f59fb239f4edd6b0d0743b7967c2a77f63899f5958d63874829628e2c284ddea",
+        "size": 17166
       },
       "src/onboarding/apply-lock.ts": {
         "sha256": "1e68b15cc982bb96b4cf922c3bc1f1d86f71d625f751e354de0d2f5f5fd207c3",
@@ -172,13 +172,17 @@
         "sha256": "d6e52156b8129bd763bf3459552835fcbc13bfd1429816e04ce46c69197f50c5",
         "size": 3759
       },
+      "src/onboarding/archetype_ids.ts": {
+        "sha256": "693a133eff70367c8e60c60eefa4b699132084a5b033fb5bd140d9cfa859397d",
+        "size": 2862
+      },
       "src/onboarding/merge.ts": {
         "sha256": "630c7bb365dc9c54596da4629f21097b87e36643beb76aa3bad01fafb71e6c29",
         "size": 3514
       },
       "src/onboarding/schema.ts": {
-        "sha256": "c6772658f81ec504d9e50646127eb8c4b205f57334c76ca34a7c353bcbe6ab10",
-        "size": 4330
+        "sha256": "e692919030f3ef6310cd24740d70b3e1ae5eff06c03710a8ad93641b80be4948",
+        "size": 5531
       },
       "src/outbound/boundary_checker.ts": {
         "sha256": "321640159e833c934880f1ecbf244215dc1ed4567ba7c4a6376005b3901f05b4",
@@ -413,8 +417,8 @@
         "size": 6586
       },
       "src/server/routes/onboarding.ts": {
-        "sha256": "601a3f1acc315f5e23f351021416f7982fa55f7f0a4c7e4455cb7a4993e28c70",
-        "size": 5624
+        "sha256": "9d08e31f58c21769e86d0a2d7da1ce2c6ffd8bb657a0a41886e7ce24469f93df",
+        "size": 7097
       },
       "src/server/routes/operator_feedback.ts": {
         "sha256": "c3f09bc7f39d20ffb69877d43ebb0cab39977384fe642a47ca32738ff747cf52",
@@ -525,8 +529,8 @@
         "size": 392
       },
       "src/values/validator.ts": {
-        "sha256": "2b601f1a1be13feb73b3a81589b8cfc27c4a49a8ce2750cfd6af52d69faa34fc",
-        "size": 5414
+        "sha256": "b3e9306f51c2495c39c19994c8ecf84e70172dc23cfe8ccb78936b82be9a2491",
+        "size": 13105
       }
     },
     "compiled": {
@@ -1057,8 +1061,8 @@
     },
     "dependencies": {
       "pnpm-lock.yaml": {
-        "sha256": "3b08478ee4e3613a4ac7a03e3ec0bbc981582d29729c28b354a647b8c16b78a8",
-        "size": 134881
+        "sha256": "fe61b3c82c305412a1ca7f0c329793ae7e9d7ac91149f170855000c4dbbe3fb8",
+        "size": 136617
       }
     },
     "db_schema": {

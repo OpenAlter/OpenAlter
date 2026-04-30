@@ -22,7 +22,7 @@ export default function GettingStartedPanel() {
             done: !status.needsValues,
             icon: <Compass className="w-4 h-4" />,
             label: 'Configure your operator values',
-            detail: 'Settings → Identity (or config/operator.yaml). See docs/values.md for archetype prompts. Restart required.',
+            detail: 'Edit values in Settings → Identity (or config/operator.yaml). Restart required.',
         },
         {
             done: !status.needsFirstCycle,

@@ -107,10 +107,12 @@ export const DEFAULT_OPERATOR_CONFIG: OperatorConfig = {
         pair_window_minutes: 5,
         rotation_overlap_days: 7,
     },
-    // Shell 17 extensions (Onboarding wizard)
+    // Onboarding wizard
     onboarding: {
         completed_at: null,
+        archetype_ids: [],
         archetype_id: null,
+        path: null,
     },
 };
 

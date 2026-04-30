@@ -264,12 +264,26 @@ export const MobileConfigSchema = z.object({
     rotation_overlap_days: z.number().int().min(0).max(90).default(7),
 }).default({});
 
-// --- Onboarding section (Shell 17: Onboarding Wizard) ---
+// --- Onboarding section ---
 export const OnboardingConfigSchema = z.object({
     /** ISO 8601 timestamp of most recent completed wizard run. null = never run. */
     completed_at: z.string().datetime({ offset: true }).nullable().default(null),
-    /** Archetype id chosen in the last run (one of the 6 curated), or "blank". */
+    /**
+     * Primary field for multi-category support. Array of archetype IDs applied
+     * during the most recent onboarding. Path A → ["blank"]. Path B → one of
+     * ["imported-chatgpt"|"imported-claude"|"imported-other"]. Path C → 1+
+     * category IDs (e.g. ["science-research", "technology"]).
+     */
+    archetype_ids: z.array(z.string().max(64)).default([]),
+    /**
+     * @deprecated Use archetype_ids. Kept for backward compatibility with
+     * v0.4.0 and earlier instances. Writers MUST set both fields (this one
+     * receives archetype_ids[0]). All reads MUST go through getArchetypeIds()
+     * / getPrimaryArchetypeId() helpers in src/onboarding/archetype_ids.ts.
+     */
     archetype_id: z.string().max(64).nullable().default(null),
+    /** Diagnostic — which onboarding path produced the current profile. */
+    path: z.enum(["A", "B", "C"]).nullable().default(null),
 }).default({});
 
 // --- Top-level OperatorConfig ---

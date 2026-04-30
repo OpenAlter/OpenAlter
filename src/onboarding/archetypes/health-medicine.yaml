@@ -1,0 +1,416 @@
+# OpenAlter — Health & Medicine category (merged: Healthy Lifestyle + EBM)
+#
+# Source taxonomy: Healthy Lifestyle (nutrition, exercise, sleep, mental
+# hygiene, preventive medicine, lifestyle medicine — 320+ entities) +
+# Evidence-Based Medicine (clinical specialties, diagnostics, pharma,
+# regulators, EBM methodology, ethics, nursing).
+#
+# Merge rationale: ~90% anti-pref overlap; ACLM lifestyle medicine is
+# a sub-discipline of medicine; sources overlap (NEJM, Lancet, Cochrane).
+#
+# Schema constraints: max 12 topics, max 20 keywords per topic, max 10
+# anti_preferences, max 10 preferred_sources, max 5 blocked_patterns.
+#
+# CRITICAL: anti_preferences are explicit value decisions in this category.
+# OpenAlter's filter is the operator's filter — Tomáš (primary persona)
+# rejects ezo wellness, anti-vax, supplement MLM, and "Big Pharma cover-up"
+# narratives. These choices are explicit, not implicit; review and edit
+# in /filters if the operator's stance differs.
+
+id: health-medicine
+display_name: Health & Medicine
+icon: "⚕️"
+description: "Evidence-based medicine, peer-reviewed health science, and lifestyle medicine — Cochrane-graded research and clinical guidelines, not wellness influencers or supplement shilling."
+persona: "I follow medicine and health with rigor. I want peer-reviewed studies, clinical guidelines from real bodies (USPSTF, WHO, NICE, ACSM, AASM), and serious public-health reporting — not biohacker takes, anti-vax framings, or 'they don't want you to know' content."
+
+topics:
+  - id: nutrition-science
+    description: "Evidence-based nutrition — dietary patterns with RCT/cohort data (Mediterranean, DASH, MIND), nutrients, landmark studies (PREDIMED, EPIC, NHS), authoritative guidelines."
+    weight: 0.7
+    keywords:
+      - Mediterranean diet
+      - DASH diet
+      - PREDIMED trial
+      - DASH-Sodium trial
+      - EPIC cohort
+      - Nurses Health Study
+      - Walter Willett
+      - Frank B. Hu
+      - Ancel Keys
+      - Marion Nestle
+      - dietary fiber
+      - omega-3 fatty acids
+      - polyphenols
+      - low-FODMAP diet
+      - whole-food plant-based
+      - Healthy Eating Index
+      - USDA MyPlate
+      - Harvard Healthy Eating Plate
+      - World Cancer Research Fund
+      - Cochrane Nutrition
+
+  - id: exercise-sports-physiology
+    description: "Exercise physiology, training science, evidence-based modalities — VO2max, HIIT, resistance training, ACSM guidelines, cardiac and pulmonary rehabilitation."
+    weight: 0.7
+    keywords:
+      - VO2max
+      - lactate threshold
+      - HIIT
+      - Tabata protocol
+      - Norwegian 4x4
+      - Zone 2 training
+      - resistance training
+      - sarcopenia
+      - mitochondrial biogenesis
+      - Steven Blair
+      - Stuart Phillips
+      - Brad Schoenfeld
+      - Martin Gibala
+      - Ulrik Wisløff
+      - ACSM guidelines
+      - WHO physical activity guidelines
+      - cardiac rehabilitation
+      - Generation 100 trial
+      - Otago Exercise Programme
+      - Exercise is Medicine
+
+  - id: sleep-circadian-science
+    description: "Sleep physiology, circadian biology, validated sleep medicine — CBT-I, OSA management, AASM standards, chronotype research."
+    weight: 0.6
+    keywords:
+      - REM sleep
+      - slow-wave sleep
+      - two-process model
+      - suprachiasmatic nucleus
+      - melatonin
+      - circadian rhythm
+      - polysomnography
+      - CBT-I
+      - sleep restriction therapy
+      - bright light therapy
+      - CPAP
+      - Charles Czeisler
+      - Matthew Walker
+      - Mary Carskadon
+      - Till Roenneberg
+      - Daniel Buysse
+      - AASM
+      - Pittsburgh Sleep Quality Index
+      - Epworth Sleepiness Scale
+      - chronotype
+
+  - id: mental-health-evidence-based
+    description: "Validated psychotherapy and clinical psychiatry — CBT, ACT, DBT, MBCT, evidence-based pharmacotherapy, replication-aware research, NICE/APA guidelines."
+    weight: 0.7
+    keywords:
+      - cognitive behavioral therapy
+      - dialectical behavior therapy
+      - acceptance and commitment therapy
+      - prolonged exposure therapy
+      - EMDR
+      - Aaron Beck
+      - Marsha Linehan
+      - Steven Hayes
+      - David Barlow
+      - Edna Foa
+      - Jon Kabat-Zinn
+      - PHQ-9
+      - GAD-7
+      - DSM-5-TR
+      - Bruce McEwen
+      - Robert Sapolsky
+      - allostatic load
+      - APA Division 12
+      - NICE guidelines
+      - NIMH
+
+  - id: preventive-medicine
+    description: "Screening, vaccination, risk-factor control — USPSTF, CDC, ACIP recommendations, evidence-based primary prevention."
+    weight: 0.8
+    keywords:
+      - USPSTF
+      - CDC
+      - ACIP
+      - mammography screening
+      - colonoscopy
+      - HPV vaccination
+      - shingles vaccine
+      - influenza vaccine
+      - PrEP
+      - statin primary prevention
+      - blood pressure screening
+      - HbA1c
+      - SCORE2
+      - QRISK3
+      - Pooled Cohort Equations
+      - Bradford Hill criteria
+      - GRADE framework
+      - Cochrane Collaboration
+      - Framingham Heart Study
+      - INTERHEART study
+
+  - id: lifestyle-medicine
+    description: "ACLM six pillars, evidence-based lifestyle programs — Diabetes Prevention Program, Ornish reversal, DiRECT trial, Look AHEAD, behavior change theory."
+    weight: 0.6
+    keywords:
+      - American College of Lifestyle Medicine
+      - ACLM six pillars
+      - Diabetes Prevention Program
+      - Look AHEAD trial
+      - DiRECT trial
+      - Ornish Reversal Program
+      - Pritikin Program
+      - Roy Taylor
+      - Dean Ornish
+      - Caldwell Esselstyn
+      - Beth Frates
+      - transtheoretical model
+      - motivational interviewing
+      - COM-B model
+      - implementation intentions
+      - Healthy People 2030
+      - Stanford Chronic Disease Self-Management
+      - cardiac rehabilitation
+      - food as medicine
+      - health coaching
+
+  - id: clinical-medicine-specialties
+    description: "Cardiology, neurology, oncology, internal medicine — guideline updates from ACC, AHA, ESC, ASCO, ESMO; major trials; clinical practice changes."
+    weight: 0.6
+    keywords:
+      - ESC guidelines
+      - AHA guidelines
+      - ASCO guidelines
+      - ESMO guidelines
+      - GOLD COPD
+      - GINA asthma
+      - KDIGO
+      - mechanical thrombectomy
+      - PCI
+      - immunotherapy
+      - CAR-T cell therapy
+      - pembrolizumab
+      - GLP-1 receptor agonist
+      - semaglutide
+      - SGLT2 inhibitor
+      - empagliflozin
+      - direct oral anticoagulant
+      - Mayo Clinic
+      - Cleveland Clinic
+      - Charité Berlin
+
+  - id: infectious-disease-epidemiology
+    description: "Infectious disease research, vaccinology, antimicrobial resistance, pandemic response — WHO, CDC, ECDC reporting, peer-reviewed surveillance."
+    weight: 0.7
+    keywords:
+      - antimicrobial resistance
+      - vaccine development
+      - mRNA vaccine
+      - COVID-19
+      - SARS-CoV-2
+      - sepsis management
+      - HIV PrEP
+      - tuberculosis
+      - malaria
+      - WHO
+      - CDC
+      - ECDC
+      - Anthony Fauci
+      - basic reproduction number
+      - herd immunity
+      - serosurvey
+      - genomic surveillance
+      - GISAID
+      - The Lancet Infectious Diseases
+      - Clinical Infectious Diseases
+
+  - id: pharmacology-drug-development
+    description: "Drug discovery, clinical trials, pharmacovigilance — major pharma R&D, regulatory approvals, biosimilars, monoclonal antibodies."
+    weight: 0.5
+    keywords:
+      - pharmacokinetics
+      - pharmacodynamics
+      - bioavailability
+      - clinical trial phase
+      - randomized controlled trial
+      - intention-to-treat
+      - biosimilar
+      - monoclonal antibody
+      - pharmacogenomics
+      - adverse drug reaction
+      - FDA approval
+      - EMA approval
+      - SÚKL
+      - Pfizer
+      - Novartis
+      - Roche
+      - Moderna
+      - BioNTech
+      - Eli Lilly
+      - AstraZeneca
+
+  - id: evidence-based-medicine-methodology
+    description: "EBM methodology — systematic reviews, meta-analyses, GRADE, PRISMA, CONSORT — Cochrane reviews, statistical rigor, replication."
+    weight: 0.6
+    keywords:
+      - systematic review
+      - meta-analysis
+      - randomized controlled trial
+      - Cochrane Collaboration
+      - GRADE approach
+      - PRISMA statement
+      - CONSORT guidelines
+      - PICO framework
+      - number needed to treat
+      - intention-to-treat analysis
+      - selection bias
+      - publication bias
+      - David Sackett
+      - Gordon Guyatt
+      - Archie Cochrane
+      - Annals of Internal Medicine
+      - Nature Medicine
+      - JAMA
+      - The Lancet
+      - NEJM
+
+  - id: public-health-policy
+    description: "Public health, social determinants of health, health equity — IHME Global Burden of Disease, Whitehall studies, WHO Best Buys, CDC frameworks."
+    weight: 0.6
+    keywords:
+      - social determinants of health
+      - Global Burden of Disease
+      - IHME
+      - Whitehall studies
+      - Michael Marmot
+      - health equity
+      - tobacco control
+      - WHO FCTC
+      - sodium reduction policy
+      - sugar tax
+      - air quality regulation
+      - PM2.5
+      - lead abatement
+      - WHO Best Buys
+      - Healthy People 2030
+      - smoking cessation
+      - SBIRT
+      - Lester Breslow
+      - NIH NCSDR
+      - public health surveillance
+
+  - id: medical-research-genetics-tech
+    description: "Medical research frontiers — genomics, AlphaFold, CRISPR therapeutics, digital diagnostics, BCI, structural biology, precision medicine."
+    weight: 0.6
+    keywords:
+      - whole exome sequencing
+      - next-generation sequencing
+      - CRISPR-Cas9
+      - gene therapy
+      - AlphaFold
+      - mRNA therapeutics
+      - precision medicine
+      - liquid biopsy
+      - BRCA1
+      - BRCA2
+      - Illumina
+      - Oxford Nanopore
+      - 10x Genomics
+      - Recursion Pharmaceuticals
+      - Tempus AI
+      - Isomorphic Labs
+      - Neuralink
+      - Synchron
+      - American Journal of Human Genetics
+      - Broad Institute
+
+# Anti-preferences — VALUE DECISIONS. Targets ezo wellness, anti-vax,
+# supplement MLM, biohacker bro content, fraudulent figures, and the
+# "Big Pharma is hiding the cure" conspiracy genre. These are explicit
+# stance choices reflecting Tomáš's persona; review/edit in /filters
+# if the operator's values differ.
+anti_preferences:
+  - "homeopathy, biorezonance, and energy-healing pseudoscience"
+  - "anti-vaccine misinformation and vaccine-injury conspiracy"
+  - "'Big Pharma is hiding the cure' conspiracy framing"
+  - "RFK Jr.-style health misinformation"
+  - "carnivore, raw-milk, and biohacker-bro influencer content"
+  - "MLM supplement and 'wellness' product shilling (Herbalife, doTERRA, Young Living)"
+  - "Ivermectin and HCQ as COVID 'suppressed cures'"
+  - "eating-disorder-adjacent extreme-diet content"
+  - "single-study sensationalism without replication or consensus context"
+  - "functional medicine pipeline to unregulated alternative treatments"
+
+# Preferred sources — institutional medical and research accounts.
+preferred_sources:
+  - platform: x
+    source_type: account
+    source_id: TheLancet
+    name: "The Lancet"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: NEJM
+    name: "New England Journal of Medicine"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: JAMA_current
+    name: "JAMA"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: NatureMedicine
+    name: "Nature Medicine"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: cochranecollab
+    name: "Cochrane Collaboration"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: WHO
+    name: "World Health Organization"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: CDCgov
+    name: "CDC"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: NIH
+    name: "National Institutes of Health"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: USPSTF
+    name: "US Preventive Services Task Force"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: statnews
+    name: "STAT News"
+    priority: high
+    boost: 0.15
+
+# L1 hard blocks — exact substring phrases that signal health-misinfo
+# clickbait or supplement shilling.
+blocked_patterns:
+  - "what your doctor won't tell you"
+  - "Big Pharma doesn't want you to know"
+  - "this miracle cure"
+  - "suppressed by the medical establishment"
+  - "they're hiding the truth about"
+
+tone: technical

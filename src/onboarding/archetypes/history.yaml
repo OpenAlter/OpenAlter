@@ -1,0 +1,412 @@
+# OpenAlter — History category
+#
+# Source taxonomy: Prehistory → Antiquity → Medieval → Early Modern →
+# 19th Century → 20th Century → Contemporary (1989+) → Czech/CEE History →
+# Thematic History → Archaeology, Historiography, and Methodology.
+#
+# Schema constraints: max 12 topics, max 20 keywords per topic, max 10
+# anti_preferences, max 10 preferred_sources, max 5 blocked_patterns.
+#
+# Design choices:
+# - Czech/CEE history kept as a standalone topic (primary persona Tomáš
+#   is Czech; the source taxonomy has 60+ entities specific to this region).
+# - Antiquity merged across Egypt/Greece/Rome/Persia/China/India to fit in
+#   one topic — the X signal community is largely the same audience.
+# - Thematic history (military, economic, sci/med/art history) consolidated
+#   into one topic since each on its own would be too thin.
+# - Historiography + archaeology combined: same audience reads both.
+
+id: history
+display_name: History & Historical Facts
+icon: "🏛️"
+description: "Academic history, archaeology, and historiography across all eras and regions — peer-reviewed scholarship and museum-grade reporting, not nationalist mythmaking or pop revisionism."
+persona: "I follow history with rigor. I want academic historians, archaeology updates, museum curatorial work, and substantive long-form analysis — not Twitter takes that bend the past to fit a culture-war narrative."
+
+topics:
+  - id: prehistory-early-civilizations
+    description: "Paleolithic through Bronze Age — stone-tool industries, cave art, Neolithic Revolution, Mesopotamia, Indus Valley, early China, Olmec, Norte Chico."
+    weight: 0.6
+    keywords:
+      - Göbekli Tepe
+      - Çatalhöyük
+      - Indus Valley
+      - Mohenjo-daro
+      - Sumer
+      - Akkadian Empire
+      - Hammurabi
+      - Hittite Empire
+      - Yamnaya
+      - Cucuteni-Trypillia
+      - Linear Pottery culture
+      - Dolní Věstonice
+      - Lascaux
+      - Blombos Cave
+      - Stonehenge
+      - Nebra sky disc
+      - Shang dynasty
+      - Olmec
+      - Norte Chico
+      - Ötzi the Iceman
+
+  - id: antiquity
+    description: "Egypt, Greece, Rome, Persia, classical China, ancient India — primary sources, archaeology, classical historians (Herodotus, Thucydides, Tacitus, Sima Qian)."
+    weight: 0.7
+    keywords:
+      - Ancient Egypt
+      - Cleopatra VII
+      - Tutankhamun
+      - Rosetta Stone
+      - Ancient Greece
+      - Pericles
+      - Peloponnesian War
+      - Alexander the Great
+      - Roman Republic
+      - Julius Caesar
+      - Augustus
+      - Marcus Aurelius
+      - Pompeii
+      - Achaemenid Empire
+      - Cyrus the Great
+      - Persepolis
+      - Confucius
+      - Qin Shi Huang
+      - Han dynasty
+      - Mauryan Empire
+
+  - id: medieval-period
+    description: "Early medieval through late medieval Europe, Byzantine Empire, Islamic caliphates, Mongol empire, Crusades, plague, and Hundred Years' War."
+    weight: 0.7
+    keywords:
+      - Charlemagne
+      - Carolingian Renaissance
+      - Justinian I
+      - Hagia Sophia
+      - Byzantine Empire
+      - Abbasid Caliphate
+      - Avicenna
+      - Averroes
+      - Al-Andalus
+      - First Crusade
+      - Saladin
+      - Magna Carta
+      - Black Death
+      - Hundred Years War
+      - Joan of Arc
+      - Genghis Khan
+      - Kublai Khan
+      - Fall of Constantinople
+      - Mansa Musa
+      - Mali Empire
+
+  - id: early-modern-renaissance-enlightenment
+    description: "Renaissance, Reformation, Age of Discovery, absolutism, Scientific Revolution, Enlightenment — 1450 to 1800."
+    weight: 0.7
+    keywords:
+      - Italian Renaissance
+      - Medici family
+      - Machiavelli
+      - Leonardo da Vinci
+      - Martin Luther
+      - Council of Trent
+      - Thirty Years War
+      - Peace of Westphalia
+      - Christopher Columbus
+      - Treaty of Tordesillas
+      - Hernán Cortés
+      - Atlantic slave trade
+      - Louis XIV
+      - Peter the Great
+      - English Civil War
+      - Glorious Revolution
+      - Galileo Galilei
+      - Isaac Newton
+      - Voltaire
+      - Adam Smith
+
+  - id: nineteenth-century
+    description: "American Revolution, French Revolution, Napoleonic era, industrialization, 1848, US Civil War, abolition, late-19th-century imperialism, Meiji Restoration."
+    weight: 0.7
+    keywords:
+      - American Revolution
+      - French Revolution
+      - Napoleon Bonaparte
+      - Battle of Waterloo
+      - Congress of Vienna
+      - Haitian Revolution
+      - Simón Bolívar
+      - Industrial Revolution
+      - Communist Manifesto
+      - Karl Marx
+      - Risorgimento
+      - Otto von Bismarck
+      - German unification
+      - Meiji Restoration
+      - Opium Wars
+      - Taiping Rebellion
+      - US Civil War
+      - Abraham Lincoln
+      - Frederick Douglass
+      - Scramble for Africa
+
+  - id: world-wars-holocaust
+    description: "WWI, interwar period, WWII, the Holocaust, Nuremberg trials — primary sources, eyewitness archives, and academic Holocaust scholarship (Hilberg, Friedländer, Browning)."
+    weight: 0.8
+    keywords:
+      - First World War
+      - Battle of the Somme
+      - Treaty of Versailles
+      - League of Nations
+      - Russian Revolution
+      - Weimar Republic
+      - Spanish Civil War
+      - Second World War
+      - Battle of Stalingrad
+      - D-Day
+      - Pearl Harbor
+      - Holocaust
+      - Auschwitz-Birkenau
+      - Wannsee Conference
+      - Warsaw Ghetto Uprising
+      - Nuremberg Trials
+      - Manhattan Project
+      - Hiroshima
+      - Yad Vashem
+      - Yalta Conference
+
+  - id: cold-war-decolonization
+    description: "Cold War, decolonization waves, civil rights movements, proxy conflicts, end of empire — 1945 to 1989."
+    weight: 0.7
+    keywords:
+      - Iron Curtain
+      - Marshall Plan
+      - NATO
+      - Warsaw Pact
+      - Korean War
+      - Cuban Missile Crisis
+      - Vietnam War
+      - Berlin Wall
+      - Apollo 11
+      - Solidarity
+      - Indian independence
+      - Partition of India
+      - Year of Africa
+      - Bandung Conference
+      - Apartheid
+      - Nelson Mandela
+      - Civil Rights Movement
+      - Martin Luther King
+      - Iranian Revolution
+      - Cultural Revolution
+
+  - id: contemporary-history
+    description: "Post-1989 history — fall of communism, EU enlargement, post-Cold War conflicts, 9/11, Arab Spring, COVID-19, Russian invasion of Ukraine."
+    weight: 0.6
+    keywords:
+      - Revolutions of 1989
+      - Fall of the Berlin Wall
+      - German reunification
+      - Dissolution of the Soviet Union
+      - Maastricht Treaty
+      - Gulf War
+      - Yugoslav Wars
+      - Srebrenica massacre
+      - Rwandan genocide
+      - 9/11 attacks
+      - War in Afghanistan
+      - Iraq War
+      - Global Financial Crisis
+      - Arab Spring
+      - Syrian Civil War
+      - Crimea annexation
+      - Brexit
+      - COVID-19 pandemic
+      - Russian invasion of Ukraine
+      - International Criminal Court
+
+  - id: czech-cee-history
+    description: "Czech and Central European history — Přemyslid, Luxembourg, Habsburg, Czechoslovakia, the Protectorate, Communist era, Charter 77, Velvet Revolution, post-1993."
+    weight: 0.8
+    keywords:
+      - Charles IV
+      - Jan Hus
+      - Hussite Wars
+      - Battle of White Mountain
+      - Defenestration of Prague
+      - Maria Theresa
+      - Czech National Revival
+      - František Palacký
+      - Tomáš Garrigue Masaryk
+      - First Czechoslovak Republic
+      - Munich Agreement
+      - Protectorate of Bohemia and Moravia
+      - Operation Anthropoid
+      - Lidice massacre
+      - Prague Spring
+      - Alexander Dubček
+      - Charter 77
+      - Velvet Revolution
+      - Václav Havel
+      - Dissolution of Czechoslovakia
+
+  - id: thematic-history
+    description: "Military, economic, science, medicine, and art history as cross-cutting themes — Clausewitz, Hobsbawm, Polanyi, Gibbon, Vasari, Panofsky, Roy Porter."
+    weight: 0.5
+    keywords:
+      - Sun Tzu
+      - Carl von Clausewitz
+      - John Keegan
+      - Hanseatic League
+      - Bretton Woods
+      - Eric Hobsbawm
+      - Karl Polanyi
+      - Niall Ferguson
+      - Thomas Piketty
+      - Scientific Revolution
+      - Royal Society
+      - Bletchley Park
+      - Thomas Kuhn
+      - history of medicine
+      - Hippocrates
+      - Edward Jenner
+      - Erwin Panofsky
+      - Ernst Gombrich
+      - Aby Warburg
+      - Roy Porter
+
+  - id: historiography-methodology
+    description: "Historians, schools of historical thought, methodology — Annales, Cambridge School, microhistory, Subaltern Studies, conceptual history, Holocaust scholarship."
+    weight: 0.5
+    keywords:
+      - Herodotus
+      - Thucydides
+      - Tacitus
+      - Ibn Khaldun
+      - Edward Gibbon
+      - Leopold von Ranke
+      - Annales School
+      - Marc Bloch
+      - Fernand Braudel
+      - Carlo Ginzburg
+      - Quentin Skinner
+      - Subaltern Studies
+      - Reinhart Koselleck
+      - Pierre Nora
+      - Timothy Snyder
+      - Tony Judt
+      - Saul Friedländer
+      - Raul Hilberg
+      - Christopher Browning
+      - Hayden White
+
+  - id: archaeology-museums-archives
+    description: "Archaeological discoveries, excavation sites, major museum and archive holdings — Schliemann, Carter, Leakey, dating methods, World Heritage."
+    weight: 0.5
+    keywords:
+      - Heinrich Schliemann
+      - Howard Carter
+      - Mary Leakey
+      - Olduvai Gorge
+      - Mortimer Wheeler
+      - V. Gordon Childe
+      - Ian Hodder
+      - Sutton Hoo
+      - Vergina
+      - Petra
+      - Persepolis
+      - Cahokia Mounds
+      - radiocarbon dating
+      - dendrochronology
+      - British Museum
+      - Louvre
+      - Smithsonian Institution
+      - Vatican Apostolic Archive
+      - UNESCO World Heritage
+      - National Archives
+
+# Anti-preferences — these are VALUE DECISIONS. Targets revisionist
+# mythologies, denialism, and culture-war weaponization of history.
+# Free strings sent to L2 categorizer as filter context.
+anti_preferences:
+  - "Holocaust denial and historical denialism"
+  - "white nationalist or ethno-nationalist historical mythmaking"
+  - "Lost Cause Civil War mythology"
+  - "ancient aliens and pseudo-archaeology"
+  - "Nazi or fascist apologism and rehabilitation"
+  - "Stalinist or tankie apologism for Soviet atrocities"
+  - "conspiracy theories about historical events (JFK, moon landing, etc.)"
+  - "anachronistic culture-war moralizing dressed as history"
+  - "fabricated quotes attributed to historical figures"
+  - "single-source viral 'lost history' clickbait"
+
+# Preferred sources — institutional history accounts and serious historians.
+preferred_sources:
+  - platform: x
+    source_type: account
+    source_id: Smithsonian
+    name: "Smithsonian Institution"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: HolocaustMuseum
+    name: "US Holocaust Memorial Museum"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: yadvashem
+    name: "Yad Vashem"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: britishmuseum
+    name: "British Museum"
+    priority: high
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: TimothyDSnyder
+    name: "Timothy Snyder"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: HistoryToday
+    name: "History Today"
+    priority: medium
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: aeonmag
+    name: "Aeon"
+    priority: medium
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: JSTOR_Daily
+    name: "JSTOR Daily"
+    priority: medium
+    boost: 0.1
+  - platform: x
+    source_type: account
+    source_id: USTRcz
+    name: "Ústav pro studium totalitních režimů"
+    priority: high
+    boost: 0.15
+  - platform: x
+    source_type: account
+    source_id: pamatnik_terezin
+    name: "Terezín Memorial"
+    priority: high
+    boost: 0.15
+
+# L1 hard blocks — exact substring phrases that signal pseudohistory clickbait.
+blocked_patterns:
+  - "what they don't teach you in school"
+  - "the real history of"
+  - "secret history they hid"
+  - "ancient civilization that proves"
+  - "history is a lie"
+
+tone: serious

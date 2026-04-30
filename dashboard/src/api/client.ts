@@ -410,6 +410,13 @@ export class ApiClient {
             body: JSON.stringify({}),
         });
     }
+
+    async validateImport(yaml: string): Promise<ImportedYamlValidationResult> {
+        return this.request('/api/v1/onboarding/validate-import', {
+            method: 'POST',
+            body: JSON.stringify({ yaml }),
+        });
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -568,7 +575,14 @@ export interface Archetype {
 }
 
 export interface ResolvedProfile {
-    archetype_id: string;
+    /**
+     * Multi-archetype: 1+ IDs. Path A → ['blank']. Path B →
+     * ['imported-chatgpt'|'imported-claude'|'imported-other']. Path C →
+     * one or more category IDs.
+     */
+    archetype_ids: string[];
+    /** @deprecated Server fills this from archetype_ids[0] on apply. */
+    archetype_id?: string;
     identity_name?: string;
     self_description: string;
     topics: ArchetypeTopic[];
@@ -576,6 +590,47 @@ export interface ResolvedProfile {
     preferred_sources: ArchetypeSource[];
     blocked_patterns: string[];
     tone: 'serious' | 'casual' | 'technical' | 'mixed';
+    /** Diagnostic — which path produced this profile. */
+    path?: 'A' | 'B' | 'C';
+    /** Path B import metadata. Present iff path === 'B'. */
+    import_meta?: {
+        source_label: 'chatgpt' | 'claude' | 'other';
+        schema_version: 1;
+    };
+    /**
+     * Server merges these into operator.yaml::identity.values.epistemic
+     * via the Values Engine seed path. Path B sources them from the
+     * imported red_flags list (max 10, free strings).
+     */
+    epistemic_seeds?: string[];
+}
+
+/** Path B import source label — selected by the operator in Step 1B. */
+export type ImportSourceLabel = 'chatgpt' | 'claude' | 'other';
+
+/**
+ * Path B paste payload — the operator's ChatGPT/Claude output, parsed
+ * client-side and validated server-side via POST /onboarding/validate-import.
+ * Field names mirror docs/path-b-prompt.md.
+ */
+export interface ImportedYaml {
+    schema_version: 1;
+    interests: { topic: string; weight: number }[];
+    avoid: string[];
+    tone: 'serious' | 'casual' | 'technical' | 'mixed';
+    suggested_sources: { handle: string; platform: string }[];
+    blocked_patterns: string[];
+    red_flags: string[];
+}
+
+export interface ImportedYamlValidationResult {
+    ok: boolean;
+    cleaned?: ImportedYaml;
+    /** Number of fields stripped because they matched FORBIDDEN_PATTERNS. */
+    scrubbed_count: number;
+    /** Number of strings truncated to the 200-char limit. */
+    truncated_count: number;
+    parse_error?: string;
 }
 
 export interface ApplyResult {

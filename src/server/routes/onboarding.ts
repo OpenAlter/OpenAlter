@@ -22,6 +22,7 @@ import { z } from "zod";
 
 import { ApiError } from "../errors.js";
 import { ResolvedProfileSchema, ResetBodySchema } from "../../onboarding/schema.js";
+import { validateImportedYaml } from "../../values/validator.js";
 import type { ArchetypeLoader } from "../../onboarding/archetype-loader.js";
 import {
     applyOnboarding,
@@ -29,6 +30,10 @@ import {
     type ApplierDeps,
 } from "../../onboarding/applier.js";
 import { runWithApplyLock } from "../../onboarding/apply-lock.js";
+import {
+    getArchetypeIds,
+    isPathBSentinel,
+} from "../../onboarding/archetype_ids.js";
 import type { RouteDependencies } from "./types.js";
 
 /**
@@ -67,10 +72,14 @@ export function onboardingRouter(
 
         const profile = parsed.data;
 
-        if (archetypeLoader.getById(profile.archetype_id) == null) {
-            throw ApiError.badRequest(
-                `Unknown archetype_id "${profile.archetype_id}"`,
-            );
+        // Validate every archetype_id resolves via the loader. Path B
+        // sentinels (imported-chatgpt|claude|other) have no YAML and skip
+        // this lookup; `blank` validates normally against blank.yaml.
+        for (const id of profile.archetype_ids) {
+            if (isPathBSentinel(id)) continue;
+            if (archetypeLoader.getById(id) == null) {
+                throw ApiError.badRequest(`Unknown archetype_id "${id}"`);
+            }
         }
 
         const applierDeps: ApplierDeps = {
@@ -112,6 +121,31 @@ export function onboardingRouter(
         res.json(outcome.result);
     });
 
+    // ── POST /validate-import ─────────────────────────────────────────────
+    router.post("/validate-import", (req: Request, res: Response) => {
+        const body = req.body as { yaml?: unknown } | undefined;
+        const yaml = body?.yaml;
+        if (typeof yaml !== "string") {
+            throw ApiError.badRequest(
+                "Request body must include a 'yaml' string field",
+            );
+        }
+
+        const result = validateImportedYaml(yaml);
+
+        // Audit any prompt-injection scrubs so the operator can investigate
+        // their AI assistant's output if the count looks suspicious.
+        if (result.scrubbed_count > 0) {
+            deps.audit.log("operator", "validate_import.scrubbed", "import", {
+                scrubbed_count: result.scrubbed_count,
+                truncated_count: result.truncated_count,
+                ok: result.ok,
+            });
+        }
+
+        res.json(result);
+    });
+
     // ── POST /reset ────────────────────────────────────────────────────────
     router.post("/reset", async (req: Request, res: Response) => {
         if (!deps.configManager) {
@@ -127,8 +161,9 @@ export function onboardingRouter(
             wipeFromQuery === "1" ||
             wipeFromBody === true;
 
-        const prevArchetypeId =
-            deps.configManager.getOperatorConfig().onboarding.archetype_id;
+        const prevArchetypeIds = getArchetypeIds(
+            deps.configManager.getOperatorConfig(),
+        );
 
         const applierDeps: ApplierDeps = {
             configManager: deps.configManager,
@@ -137,7 +172,7 @@ export function onboardingRouter(
             configDir,
         };
 
-        const result = await resetOnboarding(prevArchetypeId, wipe, applierDeps);
+        const result = await resetOnboarding(prevArchetypeIds, wipe, applierDeps);
         res.json(result);
     });
 
