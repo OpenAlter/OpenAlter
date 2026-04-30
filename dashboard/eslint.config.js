@@ -23,5 +23,12 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // The `you-might-not-need-an-effect` guidance is correct in spirit but
+      // assumes a fetch library (SWR / TanStack Query). Our hooks use the
+      // canonical useCallback + useEffect data-fetching pattern, which is
+      // safe under render batching. Re-enable if/when we adopt a fetch lib.
+      'react-hooks/set-state-in-effect': 'off',
+    },
   },
 ])

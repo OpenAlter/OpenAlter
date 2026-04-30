@@ -59,7 +59,7 @@ export default function AuditTable({ entries, expandedIds, onToggleExpand }: Aud
                                 <td className="py-2 pr-3 text-sm text-gray-500">
                                     {entry.metadata ? (
                                         <pre className="text-xs bg-gray-50 p-2 rounded border border-gray-100 overflow-x-auto max-w-md">
-                                            {JSON.stringify(entry.metadata as any, null, 2)}
+                                            {JSON.stringify(entry.metadata, null, 2)}
                                         </pre>
                                     ) : '—'}
                                 </td>

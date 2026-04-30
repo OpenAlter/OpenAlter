@@ -100,6 +100,7 @@ export default function SystemPage() {
 
     const highSeverityRecent = anomalies.filter((a) => {
         const sev = (a.metadata?.severity as string) ?? 'medium';
+        // eslint-disable-next-line react-hooks/purity -- 3-hour window genuinely wants fresh Date.now() per render
         const ageMs = Date.now() - new Date(a.created_at).getTime();
         return sev === 'high' && ageMs < 3 * 60 * 60 * 1000;
     });

@@ -37,5 +37,8 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Lint dashboard
+        run: pnpm --filter dashboard lint
+
       - name: Build dashboard
         run: pnpm --filter dashboard build

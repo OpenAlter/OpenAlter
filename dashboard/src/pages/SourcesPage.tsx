@@ -182,7 +182,7 @@ export default function SourcesPage() {
                             <label className="block text-xs font-medium text-gray-700 mb-1">Priority</label>
                             <select
                                 value={formData.priority}
-                                onChange={(e) => setFormData({ ...formData, priority: e.target.value as any })}
+                                onChange={(e) => setFormData({ ...formData, priority: e.target.value as 'high' | 'medium' | 'low' | 'never_filter' })}
                                 className="w-full text-sm border border-gray-300 rounded-md px-2 py-1.5"
                             >
                                 <option value="high">High</option>

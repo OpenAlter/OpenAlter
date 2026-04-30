@@ -33,6 +33,7 @@ export function RestartPendingProvider({ children }: { children: ReactNode }) {
     return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- co-locating provider + hook; HMR fast-refresh impact only
 export function useRestartPending(): RestartPendingContextValue {
     const v = useContext(Ctx);
     if (!v) throw new Error('useRestartPending must be used inside <RestartPendingProvider>');

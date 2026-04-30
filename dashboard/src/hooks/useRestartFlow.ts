@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getApiClient } from '../api/client';
 
 /**
@@ -54,8 +54,14 @@ export function useRestartFlow(opts: UseRestartFlowOpts = {}) {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const cancelRef = useRef(false);
 
-    const fetchFn = opts.fetchFn ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
-    const onDone = opts.onDone ?? (() => window.location.reload());
+    const fetchFn = useMemo(
+        () => opts.fetchFn ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init)),
+        [opts.fetchFn],
+    );
+    const onDone = useMemo(
+        () => opts.onDone ?? (() => window.location.reload()),
+        [opts.onDone],
+    );
 
     useEffect(() => () => { cancelRef.current = true; }, []);
 

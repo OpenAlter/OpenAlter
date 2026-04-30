@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getApiClient } from '../api/client';
 import type { PairingWindowOpenResponse, PairingWindowStatus } from '../api/client';
 
@@ -17,7 +17,9 @@ export function usePairingWindow(opts: { onComplete?: () => void } = {}) {
     const [status, setStatus] = useState<PairingWindowStatus | null>(null);
     const [error, setError] = useState<string | null>(null);
     const onCompleteRef = useRef(opts.onComplete);
-    onCompleteRef.current = opts.onComplete;
+    useLayoutEffect(() => {
+        onCompleteRef.current = opts.onComplete;
+    }, [opts.onComplete]);
 
     const openNew = useCallback(async (deviceName: string) => {
         setError(null);
