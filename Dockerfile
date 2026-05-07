@@ -8,7 +8,7 @@
 # Expects pre-compiled dist/ and dashboard/dist/ directories.
 # ─────────────────────────────────────────────────────────
 
-FROM node:20-alpine
+FROM node:26-alpine
 
 WORKDIR /app
 
