@@ -71,10 +71,8 @@ server:
   # Bind address. "127.0.0.1" = local only (default). "0.0.0.0" = all interfaces.
   host: "127.0.0.1"
   # API authentication token (Bearer token).
-  # Docker (supported): `pnpm run setup:keys` generates this, makes you verify
-  # it by re-entry, and writes it here for you.
-  # Local/testing: leave empty to auto-generate and print on first start.
-  # Manual: openssl rand -hex 32
+  # Leave empty to auto-generate on first start.
+  # Generate manually: openssl rand -hex 32
   api_token: ""
   # Allowed CORS origins. Empty = same-origin only.
   cors_origins: []
