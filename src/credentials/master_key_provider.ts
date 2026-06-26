@@ -73,6 +73,41 @@ export interface MasterKeyProviderOptions {
  */
 const APP_SALT = Buffer.from("openalter-master-key-derivation-salt-v1");
 
+/** The insecure placeholder docker-compose historically defaulted to. */
+export const PLACEHOLDER_KEY = "changeme";
+
+// ============================================================
+// KEY POLICY HELPERS (shared with main startup + setup tooling)
+// ============================================================
+
+/**
+ * Classify a MASTER_KEY env value. Returns a human-readable problem string if
+ * the value is *present but unusable* (empty, whitespace, or the insecure
+ * placeholder), or null when it is absent (→ fall back to keychain/prompt) or a
+ * real key. Centralizes the "is this a real master key" rule so startup, the
+ * provider, and `setup:keys --status` all agree — no silently-accepted default.
+ */
+export function masterKeyEnvProblem(value: string | undefined): string | null {
+    if (value === undefined) return null; // not set → keychain/prompt path is fine
+    const v = value.trim();
+    if (v === "") return "MASTER_KEY is set but empty.";
+    if (v === PLACEHOLDER_KEY) {
+        return `MASTER_KEY is the insecure placeholder '${PLACEHOLDER_KEY}'.`;
+    }
+    return null;
+}
+
+/**
+ * Short correlation fingerprint (first4…last4) for confirming, without doubt,
+ * that the key saved by the operator is the one in use. Reveals only 8 of a
+ * 64-char key — negligible, and `setup:keys` already displays the full value.
+ */
+export function keyFingerprint(secret: string): string {
+    const s = secret.trim();
+    if (s.length <= 10) return "…";
+    return `${s.slice(0, 4)}…${s.slice(-4)}`;
+}
+
 // ============================================================
 // FACTORY
 // ============================================================
@@ -97,10 +132,26 @@ export function createMasterKeyProvider(
                 return; // Already unlocked
             }
 
-            // Priority 1: MASTER_KEY env var (Docker / non-interactive)
-            const envKey = process.env.MASTER_KEY;
-            if (envKey) {
+            // Priority 1: MASTER_KEY env var (Docker / non-interactive).
+            // A *present-but-placeholder* value is a misconfiguration, not a
+            // signal to silently fall back — reject it so setup is never
+            // half-done with an insecure default. An absent var falls through.
+            if ("MASTER_KEY" in process.env) {
+                // Normalize ONCE: validation, fingerprint (keyFingerprint),
+                // .env reads (readEnvVar), and setup verification all operate on
+                // the trimmed value — so derive from the trimmed value too, or a
+                // stray space would derive a key that the logged/`setup:status`
+                // fingerprint misrepresents (and a later clean restart couldn't
+                // decrypt). An *unset* var still falls through to keychain.
+                const envKey = (process.env.MASTER_KEY ?? "").trim();
                 delete process.env.MASTER_KEY; // Clear from env immediately
+                const problem = masterKeyEnvProblem(envKey);
+                if (problem) {
+                    throw new Error(
+                        `${problem} Run \`pnpm run setup:keys\` to set a real key, `
+                        + "or unset MASTER_KEY to use the OS keychain.",
+                    );
+                }
                 derivedKey = deriveKey(envKey, APP_SALT);
                 return;
             }

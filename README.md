@@ -120,6 +120,10 @@ pnpm run docker:start
 > session must be re-paired. Both `.env` and `.master-key` are gitignored —
 > keep the keys in a password manager. To rotate keys later, re-run
 > `pnpm run setup:keys --force` (this invalidates an existing `credentials.enc`).
+>
+> There is **no silent default**: if you skip this step, `docker:start` refuses
+> to start (`required variable MASTER_KEY is missing`) rather than booting with
+> an insecure placeholder. Check your state anytime with `pnpm run setup:status`.
 
 Docker Compose automatically connects OpenAlter to the Ollama
 container — no need to change `ollama.base_url` in your config.
@@ -305,6 +309,13 @@ back from that file, or rotate it with `pnpm run setup:keys --force` (note:
 `credentials.enc` — you'll have to re-pair every platform). On the local path
 (Option A) the token is printed to the console on first start.
 
+**`required variable MASTER_KEY is missing a value` (docker:start fails)**
+This is intentional — the system refuses to boot without a real master key
+(no insecure default). It means `MASTER_KEY` isn't set: run `pnpm run setup:keys`
+(it writes `.env`), confirm with `pnpm run setup:status`, then retry. If you
+run `docker compose` from a different directory, ensure `.env` is in that
+directory, or `export MASTER_KEY="$(cat .master-key)"` before starting.
+
 **Docker scraper won't start**
 Ensure Docker is running and the `openalter-scraper:latest` image exists.
 Build it with `pnpm run build:scraper`, or pull from GHCR once tagged
@@ -368,7 +379,8 @@ pnpm run build:dashboard # Dashboard only
 | `pnpm run dev` | Development mode with hot reload |
 | `pnpm run build` | Compile backend + build Dashboard |
 | `pnpm run build:scraper` | Build the `openalter-scraper:latest` Docker image |
-| `pnpm run setup:keys` | Generate, display, and verify (re-entry) your API token + `MASTER_KEY`; writes the token to `config/operator.yaml` and `MASTER_KEY` to `.env`. Add `--force` to rotate existing keys |
+| `pnpm run setup:keys` | Generate, display, and verify (re-entry) your API token + `MASTER_KEY`; writes the token to `config/operator.yaml` and `MASTER_KEY` to `.env`, then re-reads both to confirm. Add `--force` to rotate existing keys |
+| `pnpm run setup:status` | Report whether setup is complete (reads only): token set? `MASTER_KEY` set and not the placeholder? `.env` present for Docker? Exits 0 if ready, 1 if not |
 | `pnpm run setup` | Points you at `setup:keys` (config files also self-seed on first run) |
 | `pnpm run setup:docker` | Create `openalter-login-net` and `openalter-scraper-net` Docker networks |
 | `pnpm run pair-device` | Generate a pairing code for the mobile app (see [docs/mobile.md](./docs/mobile.md)) |

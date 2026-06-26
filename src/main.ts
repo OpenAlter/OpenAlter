@@ -71,7 +71,7 @@ import { createSetupStatusRouter } from "./server/routes/setup_status.js";
 import { mediaRouter } from "./server/routes/media.js";
 import { MediaDownloadQueue } from "./media/queue.js";
 import { setCachedValuesStatus } from "./server/routes/values.js";
-import { createMasterKeyProvider, type MasterKeyProvider } from "./credentials/master_key_provider.js";
+import { createMasterKeyProvider, masterKeyEnvProblem, keyFingerprint, type MasterKeyProvider } from "./credentials/master_key_provider.js";
 import { CredentialManager } from "./credentials/manager.js";
 import { CredentialStoreCorruptError, DecryptionError } from "./credentials/types.js";
 import { handleAuthCommand } from "./credentials/cli_auth.js";
@@ -317,10 +317,25 @@ export async function startApp(
     }
     auditBuffer.length = 0;
 
-    // ── Step 6c: Credential store initialization (Shell 12) ──
+    // ── Step 6c: Credential store initialization ──
     let masterKeyProvider: MasterKeyProvider | null = null;
     let credentialManager: CredentialManager | null = null;
     let credentialStoreWarning: string | null = null;
+
+    // Hard-fail on a present-but-unusable MASTER_KEY: never boot half-configured
+    // behind an insecure default. An *unset* MASTER_KEY is fine — that's the
+    // local keychain/prompt path. Checked before unlock() consumes the var.
+    const masterKeyProblem = masterKeyEnvProblem(process.env.MASTER_KEY);
+    if (masterKeyProblem) {
+        console.error(`[main] ❌ ${masterKeyProblem} Refusing to start.`);
+        console.error("[main]    Run `pnpm run setup:keys` before starting (it writes MASTER_KEY to .env),");
+        console.error("[main]    or unset MASTER_KEY to use the OS keychain (local/testing).");
+        process.exit(1);
+    }
+    // Capture source + fingerprint now — unlock() deletes process.env.MASTER_KEY.
+    const masterKeyFromEnv = process.env.MASTER_KEY;
+    const masterKeySource = masterKeyFromEnv ? "env(.env)" : "keychain/prompt";
+    const masterKeyFp = masterKeyFromEnv ? keyFingerprint(masterKeyFromEnv) : null;
 
     try {
         masterKeyProvider = createMasterKeyProvider();
@@ -328,9 +343,12 @@ export async function startApp(
 
         audit.log("system", "masterkey.unlocked", undefined, {
             platform: process.platform,
-            method: process.platform === "darwin" ? "keychain" : "prompt",
+            method: masterKeyFromEnv ? "env" : (process.platform === "darwin" ? "keychain" : "prompt"),
         });
-        console.log("[main] ✅ Master key unlocked");
+        console.log(
+            `[main] ✅ Master key unlocked (source=${masterKeySource}`
+            + `${masterKeyFp ? `, fingerprint=${masterKeyFp}` : ""})`,
+        );
 
         credentialManager = new CredentialManager({
             storePath: path.join(cliOptions.configDir, "credentials.enc"),

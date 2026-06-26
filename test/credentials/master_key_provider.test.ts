@@ -9,7 +9,7 @@
  * keytar is mocked entirely — no native addon needed for tests.
  */
 
-import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 
 // Mock keytar before importing the module under test
 vi.mock("keytar", () => ({
@@ -17,7 +17,11 @@ vi.mock("keytar", () => ({
     setPassword: vi.fn(),
 }));
 
-import { createMasterKeyProvider } from "../../src/credentials/master_key_provider.js";
+import {
+    createMasterKeyProvider,
+    masterKeyEnvProblem,
+    keyFingerprint,
+} from "../../src/credentials/master_key_provider.js";
 import type { MasterKeyProvider } from "../../src/credentials/master_key_provider.js";
 
 // Import the mocked keytar to control its behavior in tests
@@ -126,5 +130,80 @@ describe("Shell 12 M0: MasterKeyProvider", () => {
         const provider = createMasterKeyProvider({ promptFn });
 
         await expect(provider.unlock()).rejects.toThrow();
+    });
+});
+
+describe("masterKeyEnvProblem", () => {
+    it("returns null when unset (→ keychain path)", () => {
+        expect(masterKeyEnvProblem(undefined)).toBeNull();
+    });
+    it("flags an empty value", () => {
+        expect(masterKeyEnvProblem("")).toMatch(/empty/i);
+        expect(masterKeyEnvProblem("   ")).toMatch(/empty/i);
+    });
+    it("flags the insecure placeholder", () => {
+        expect(masterKeyEnvProblem("changeme")).toMatch(/changeme|placeholder/i);
+        expect(masterKeyEnvProblem("  changeme  ")).toMatch(/changeme|placeholder/i);
+    });
+    it("accepts a real key", () => {
+        expect(masterKeyEnvProblem("a".repeat(64))).toBeNull();
+    });
+});
+
+describe("keyFingerprint", () => {
+    it("renders first4…last4", () => {
+        expect(keyFingerprint("0123456789abcdef0123456789abcdef")).toBe("0123…cdef");
+    });
+    it("collapses very short secrets", () => {
+        expect(keyFingerprint("abc")).toBe("…");
+    });
+});
+
+describe("MasterKeyProvider — MASTER_KEY env handling", () => {
+    const ORIGINAL = process.env.MASTER_KEY;
+    afterEach(() => {
+        if (ORIGINAL === undefined) delete process.env.MASTER_KEY;
+        else process.env.MASTER_KEY = ORIGINAL;
+    });
+
+    it("rejects MASTER_KEY=changeme (no silent insecure default)", async () => {
+        process.env.MASTER_KEY = "changeme";
+        const provider = createMasterKeyProvider();
+        await expect(provider.unlock()).rejects.toThrow(/changeme|placeholder/i);
+    });
+
+    it("rejects an empty/whitespace MASTER_KEY", async () => {
+        process.env.MASTER_KEY = "   ";
+        const provider = createMasterKeyProvider();
+        await expect(provider.unlock()).rejects.toThrow(/empty/i);
+    });
+
+    it("accepts a real MASTER_KEY and derives a 32-byte key", async () => {
+        process.env.MASTER_KEY = "a".repeat(64);
+        const provider = createMasterKeyProvider();
+        await provider.unlock();
+        expect(provider.isUnlocked()).toBe(true);
+        expect(provider.getKey().length).toBe(32);
+        // The provider clears the env var after consuming it.
+        expect(process.env.MASTER_KEY).toBeUndefined();
+    });
+
+    it("derives the SAME key whether or not MASTER_KEY has surrounding whitespace", async () => {
+        // The derive site normalizes (trims) so the key in use matches the
+        // value validated, fingerprinted, and reported by setup:status — a
+        // stray space must not silently produce a divergent, undecryptable key.
+        const clean = "a".repeat(64);
+
+        process.env.MASTER_KEY = clean;
+        const p1 = createMasterKeyProvider();
+        await p1.unlock();
+        const keyClean = Buffer.from(p1.getKey()); // copy before lock zeroes it
+
+        process.env.MASTER_KEY = `  ${clean}  `;
+        const p2 = createMasterKeyProvider();
+        await p2.unlock();
+        const keyPadded = Buffer.from(p2.getKey());
+
+        expect(keyPadded.equals(keyClean)).toBe(true);
     });
 });

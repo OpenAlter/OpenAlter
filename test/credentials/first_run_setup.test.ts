@@ -12,7 +12,12 @@ import {
     runFirstRunKeySetup,
     type FirstRunSetupDeps,
 } from "../../src/credentials/first_run_setup.js";
-import { upsertEnvVar, envDefines } from "../../scripts/setup_keys.js";
+import {
+    upsertEnvVar,
+    envDefines,
+    readEnvVar,
+    evaluateSetup,
+} from "../../scripts/setup_keys.js";
 
 const API_TOKEN = "a".repeat(64);
 const MASTER_KEY = "b".repeat(64);
@@ -167,5 +172,47 @@ describe("envDefines", () => {
 
     it("returns false when absent", () => {
         expect(envDefines("FOO=1\nBAR=2\n", "MASTER_KEY")).toBe(false);
+    });
+});
+
+describe("readEnvVar", () => {
+    it("reads an uncommented value", () => {
+        expect(readEnvVar("MASTER_KEY=abc\n", "MASTER_KEY")).toBe("abc");
+    });
+    it("trims surrounding whitespace", () => {
+        expect(readEnvVar("MASTER_KEY=  abc  \n", "MASTER_KEY")).toBe("abc");
+    });
+    it("ignores commented lines", () => {
+        expect(readEnvVar("# MASTER_KEY=abc\n", "MASTER_KEY")).toBeUndefined();
+    });
+    it("returns undefined when absent", () => {
+        expect(readEnvVar("FOO=1\n", "MASTER_KEY")).toBeUndefined();
+    });
+});
+
+describe("evaluateSetup", () => {
+    it("ready when both token and a real key are present", () => {
+        const s = evaluateSetup("tok", "realkey");
+        expect(s.ready).toBe(true);
+        expect(s.apiTokenOk).toBe(true);
+        expect(s.masterKeyOk).toBe(true);
+        expect(s.masterKeyDetail).toBe("set");
+    });
+    it("not ready without a token", () => {
+        expect(evaluateSetup(undefined, "realkey").ready).toBe(false);
+        expect(evaluateSetup("   ", "realkey").apiTokenOk).toBe(false);
+    });
+    it("flags a missing master key", () => {
+        const s = evaluateSetup("tok", undefined);
+        expect(s.ready).toBe(false);
+        expect(s.masterKeyDetail).toBe("missing");
+    });
+    it("flags an empty master key", () => {
+        expect(evaluateSetup("tok", "  ").masterKeyDetail).toBe("empty");
+    });
+    it("flags the insecure placeholder", () => {
+        const s = evaluateSetup("tok", "changeme");
+        expect(s.masterKeyOk).toBe(false);
+        expect(s.masterKeyDetail).toBe("placeholder");
     });
 });

@@ -53,7 +53,9 @@ services:
       - "3847:3000"
     environment:
       - OLLAMA_URL=http://ollama:11434
-      - MASTER_KEY=${MASTER_KEY:-changeme}   # Set via: MASTER_KEY=yourpass docker compose up
+      # Mandatory — Compose refuses to start if unset/empty (no silent insecure
+      # default). Run `pnpm run setup:keys` first (writes .env), or export MASTER_KEY.
+      - MASTER_KEY=${MASTER_KEY:?MASTER_KEY not set — run 'pnpm run setup:keys' (writes .env) before docker:start, or export MASTER_KEY=<hex>}
       - HOST=0.0.0.0                         # Bind to all interfaces for Docker port forwarding
       - OPENALTER_NOVNC_PORT=${OPENALTER_NOVNC_PORT:-15900}  # Override if 15900 conflicts
     restart: unless-stopped

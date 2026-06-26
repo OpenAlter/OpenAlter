@@ -41,15 +41,17 @@ How the container consumes each secret (unchanged):
 | File | Role |
 |---|---|
 | `src/credentials/first_run_setup.ts` | Pure, dependency-injected display→save→verify loop (`runFirstRunKeySetup`). Generates each key once; never regenerates on mismatch; `show` redisplays. |
-| `scripts/setup_keys.ts` | Host CLI (`pnpm run setup:keys`). Safety guard → scaffold config → run the wizard → persist token + `.env`. Exports pure `upsertEnvVar` / `envDefines` helpers. |
-| `package.json` | `setup:keys` script; `setup` / `setup:docker` hints point at it. |
-| `README.md` | QuickStart Option B + Master key section rewritten around `setup:keys` + `.env`. |
-| `test/credentials/first_run_setup.test.ts` | Unit tests for the wizard and the `.env` helpers. |
+| `scripts/setup_keys.ts` | Host CLI (`setup:keys`, `setup:status`). Safety guard → scaffold → wizard → persist token + `.env` → re-read & verify. Exports pure `upsertEnvVar` / `readEnvVar` / `envDefines` / `evaluateSetup` helpers. |
+| `src/credentials/master_key_provider.ts` | Added `masterKeyEnvProblem()` (key policy) + `keyFingerprint()`; the env path now **rejects** an empty/`changeme` `MASTER_KEY` instead of using it. |
+| `src/main.ts` | Startup **hard-fail** on a present-but-unusable `MASTER_KEY` (before unlock); logs the key **source** (env vs keychain) + fingerprint. |
+| `docker-compose.yml` | `MASTER_KEY` is now a **mandatory** Compose variable (`${MASTER_KEY:?…}`) — no silent `changeme` default. |
+| `package.json` | `setup:keys` + `setup:status` scripts; `setup` / `setup:docker` hints point at them. |
+| `README.md` / `operator.yaml.example` / `docs/security/trust-boundaries.md` | Docs aligned with `setup:keys` + `.env` + the hard-fail behavior. |
+| `test/credentials/*.test.ts` | Unit tests for the wizard, the `.env`/status helpers, and the provider's env rejection. |
 
-Reused, not rewritten: `ensureConfigScaffold` (`src/config/scaffold.ts`),
-`ConfigManager.update` (`src/config/manager.ts`, the same write path
-`main.ts` uses for the token). `main.ts`, `master_key_provider.ts`, `crypto.ts`,
-and the config schema are untouched.
+Reused, not rewritten: `ensureConfigScaffold` (`src/config/scaffold.ts`) and
+`ConfigManager.update` (`src/config/manager.ts`, the same write path `main.ts`
+uses for the token). `crypto.ts` and the config schema are untouched.
 
 ## Flow
 
@@ -66,8 +68,32 @@ and the config schema are untouched.
 5. Persist MASTER_KEY via `upsertEnvVar` into `.env`, `chmod 600`.
 6. Print next steps (`setup:docker` → `build` → `build:scraper` → `docker:start`).
 
-Flags: `--force`, `--config-dir <path>` (default `./config`),
+Flags: `--force`, `--status`, `--config-dir <path>` (default `./config`),
 `--env-path <path>` (default `./.env`), `--help`.
+
+## Robustness hardening — "no doubt when setup occurs"
+
+The original design could still run *half-configured* without a signal:
+`docker-compose.yml` defaulted `MASTER_KEY` to the literal `changeme`, so a
+skipped `setup:keys` booted behind an insecure key and silently encrypted
+`credentials.enc` under it. These changes close that:
+
+1. **No silent default (Compose layer).** `MASTER_KEY=${MASTER_KEY:?…}` — Docker
+   refuses to start without a real key, naming `setup:keys` in the error.
+2. **App fail-fast (defense in depth).** `masterKeyEnvProblem()` classifies the
+   env value; `main.ts` exits non-zero on empty/`changeme` *before* unlock, and
+   the provider's env path throws on the same. An *unset* `MASTER_KEY` is still
+   fine — that's the local keychain path.
+3. **`setup:keys` self-verifies.** After writing, it re-reads `operator.yaml` +
+   `.env` and confirms both equal what it generated; mismatch → exit 1, no false
+   "done". Prints fingerprints (first4…last4) so the operator can correlate.
+4. **`setup:status` doctor.** Reads-only check (token set? key set & not
+   placeholder? `.env` present?) → `READY`/`NOT READY`, exit 0/1.
+5. **Startup key-source log.** `main.ts` logs `source=env(.env)|keychain` +
+   fingerprint, so container logs leave no doubt which key is in use.
+
+Net effect: setup is binary — either it completed (verified, and Docker boots)
+or the system stops and tells you, with `setup:status` available to confirm.
 
 ## Assumptions
 

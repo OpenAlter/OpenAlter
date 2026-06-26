@@ -35,10 +35,12 @@ import { parse as yamlParse } from "yaml";
 import { ConfigManager } from "../src/config/manager.js";
 import { ensureConfigScaffold } from "../src/config/scaffold.js";
 import { runFirstRunKeySetup } from "../src/credentials/first_run_setup.js";
+import { keyFingerprint, PLACEHOLDER_KEY } from "../src/credentials/master_key_provider.js";
 
 interface Args {
     force: boolean;
     help: boolean;
+    status: boolean;
     configDir: string;
     envPath: string;
 }
@@ -47,6 +49,7 @@ function parseArgs(argv: string[]): Args {
     const args: Args = {
         force: false,
         help: false,
+        status: false,
         configDir: path.resolve(process.cwd(), "config"),
         envPath: path.resolve(process.cwd(), ".env"),
     };
@@ -57,6 +60,8 @@ function parseArgs(argv: string[]): Args {
             // Tolerate a bare `--` separator (npm/pnpm habit); ignore it.
         } else if (a === "--help" || a === "-h") {
             args.help = true;
+        } else if (a === "--status") {
+            args.status = true;
         } else if (a === "--force") {
             args.force = true;
         } else if (a === "--config-dir") {
@@ -78,13 +83,16 @@ function parseArgs(argv: string[]): Args {
 function printHelp(): void {
     console.log(`Usage:
   pnpm run setup:keys [--force]
+  pnpm run setup:status        (alias for: setup:keys --status)
 
 Generates your API token and MASTER_KEY, displays both, and asks you to
 re-enter each one to confirm you saved them. On success it writes the API
-token to config/operator.yaml and MASTER_KEY to .env, so a later
-\`pnpm run docker:start\` picks them up automatically.
+token to config/operator.yaml and MASTER_KEY to .env, re-reads both to verify
+the writes landed, so a later \`pnpm run docker:start\` picks them up.
 
 Options:
+  --status             Report whether setup is complete (reads only, no changes)
+                       and exit 0 if ready / 1 if not.
   --force              Regenerate even if keys already exist. WARNING: a new
                        MASTER_KEY cannot decrypt an existing credentials.enc —
                        every paired platform must be re-authenticated.
@@ -116,15 +124,110 @@ export function upsertEnvVar(content: string, key: string, value: string): strin
     return lines.join("\n") + "\n";
 }
 
-/** True if `key` is defined by an uncommented assignment in a .env body. */
-export function envDefines(content: string, key: string): boolean {
+/** Read the value of an uncommented `key=` assignment from a .env body, or undefined. */
+export function readEnvVar(content: string, key: string): string | undefined {
     for (const raw of content.split("\n")) {
         const trimmed = raw.trimStart();
         if (trimmed.startsWith("#")) continue;
         const eq = trimmed.indexOf("=");
-        if (eq > 0 && trimmed.slice(0, eq).trim() === key) return true;
+        if (eq > 0 && trimmed.slice(0, eq).trim() === key) {
+            return trimmed.slice(eq + 1).trim();
+        }
     }
-    return false;
+    return undefined;
+}
+
+/** True if `key` is defined by an uncommented assignment in a .env body. */
+export function envDefines(content: string, key: string): boolean {
+    return readEnvVar(content, key) !== undefined;
+}
+
+export interface SetupStatus {
+    apiTokenOk: boolean;
+    apiToken?: string;
+    masterKeyOk: boolean;
+    masterKeyDetail: "set" | "missing" | "empty" | "placeholder";
+    masterKey?: string;
+    ready: boolean;
+}
+
+/**
+ * Pure evaluation of setup completeness from the two persisted values: the
+ * api_token read from operator.yaml and the MASTER_KEY read from .env. Used by
+ * `--status` and unit-tested. "ready" means a real token AND a real key (not
+ * missing/empty/placeholder).
+ */
+export function evaluateSetup(
+    apiToken: string | undefined,
+    masterKeyValue: string | undefined,
+): SetupStatus {
+    const apiTokenOk = !!(apiToken && apiToken.trim());
+    let masterKeyOk = false;
+    let masterKeyDetail: SetupStatus["masterKeyDetail"];
+    if (masterKeyValue === undefined) masterKeyDetail = "missing";
+    else if (masterKeyValue.trim() === "") masterKeyDetail = "empty";
+    else if (masterKeyValue.trim() === PLACEHOLDER_KEY) masterKeyDetail = "placeholder";
+    else {
+        masterKeyOk = true;
+        masterKeyDetail = "set";
+    }
+    return {
+        apiTokenOk,
+        apiToken: apiTokenOk ? apiToken!.trim() : undefined,
+        masterKeyOk,
+        masterKeyDetail,
+        masterKey: masterKeyOk ? masterKeyValue!.trim() : undefined,
+        ready: apiTokenOk && masterKeyOk,
+    };
+}
+
+/** Read `server.api_token` from an operator.yaml, or undefined if absent/unparseable. */
+function readOperatorToken(operatorPath: string): string | undefined {
+    if (!existsSync(operatorPath)) return undefined;
+    try {
+        const parsed = yamlParse(readFileSync(operatorPath, "utf-8")) as
+            | { server?: { api_token?: string } }
+            | null;
+        return parsed?.server?.api_token ?? undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** `--status` mode: report setup completeness (reads only) and exit. */
+function runStatus(args: Args): never {
+    const operatorPath = path.join(args.configDir, "operator.yaml");
+    const token = readOperatorToken(operatorPath);
+    const envContent = existsSync(args.envPath)
+        ? readFileSync(args.envPath, "utf-8")
+        : "";
+    const masterKeyValue = readEnvVar(envContent, "MASTER_KEY");
+    const st = evaluateSetup(token, masterKeyValue);
+    const envExists = existsSync(args.envPath);
+    const mark = (ok: boolean) => (ok ? "✓" : "✗");
+
+    console.log("OpenAlter setup status");
+    console.log(
+        `  API token   ${mark(st.apiTokenOk)}  ${operatorPath} `
+        + (st.apiTokenOk ? `(set, ${keyFingerprint(st.apiToken!)})` : "(missing — not set)"),
+    );
+    console.log(
+        `  MASTER_KEY  ${mark(st.masterKeyOk)}  ${args.envPath} `
+        + (st.masterKeyOk ? `(set, ${keyFingerprint(st.masterKey!)})` : `(${st.masterKeyDetail})`),
+    );
+    console.log(
+        `  Docker      ${mark(envExists)}  `
+        + (envExists
+            ? ".env present — Compose auto-loads MASTER_KEY"
+            : ".env missing — Compose has no MASTER_KEY to load"),
+    );
+    console.log("");
+    if (st.ready) {
+        console.log("=> READY — start with: pnpm run docker:start");
+        process.exit(0);
+    }
+    console.log("=> NOT READY — run: pnpm run setup:keys");
+    process.exit(1);
 }
 
 function promptStdin(question: string): Promise<string> {
@@ -155,6 +258,10 @@ async function main(): Promise<void> {
     if (args.help) {
         printHelp();
         process.exit(0);
+    }
+
+    if (args.status) {
+        runStatus(args); // never returns
     }
 
     const operatorPath = path.join(args.configDir, "operator.yaml");
@@ -248,16 +355,32 @@ async function main(): Promise<void> {
     writeFileSync(args.envPath, updatedEnv, { mode: 0o600 });
     chmodSync(args.envPath, 0o600);
 
+    // ── Self-verify: re-read both files and confirm the writes landed ──
+    const writtenToken = readOperatorToken(operatorPath);
+    const writtenMaster = readEnvVar(
+        existsSync(args.envPath) ? readFileSync(args.envPath, "utf-8") : "",
+        "MASTER_KEY",
+    );
+    if (writtenToken !== keys.apiToken || writtenMaster !== keys.masterKey) {
+        console.error("");
+        console.error("✗ Verification failed — keys on disk do not match what was generated:");
+        console.error(`     operator.yaml api_token matches: ${writtenToken === keys.apiToken}`);
+        console.error(`     .env MASTER_KEY matches:         ${writtenMaster === keys.masterKey}`);
+        console.error("   Setup is NOT complete. Re-run `pnpm run setup:keys --force`.");
+        process.exit(1);
+    }
+
     console.log("");
-    console.log("✅ Keys saved:");
-    console.log(`     • API token  -> ${operatorPath}`);
-    console.log(`     • MASTER_KEY  -> ${args.envPath}`);
+    console.log("✅ Setup verified — both keys saved and re-read from disk:");
+    console.log(`     • API token  -> ${operatorPath}   (${keyFingerprint(keys.apiToken)})`);
+    console.log(`     • MASTER_KEY -> ${args.envPath}   (${keyFingerprint(keys.masterKey)})`);
     console.log("");
     console.log("Next steps:");
     console.log("     pnpm run setup:docker   # create Docker networks (first time)");
     console.log("     pnpm run build && pnpm run build:scraper");
     console.log("     pnpm run docker:start");
     console.log("");
+    console.log("Check anytime with:  pnpm run setup:status");
     console.log("When the Dashboard asks for a token, paste the API token above.");
     console.log("Keep both keys in your password manager — they are not shown again.");
 
