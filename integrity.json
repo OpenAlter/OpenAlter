@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "generated_at": "2026-04-30T21:11:08.939Z",
+  "generated_at": "2026-06-26T12:50:55.787Z",
   "generator": "shell-integrity-gen v1.0",
   "entries": {
     "source": {
@@ -76,6 +76,10 @@
         "sha256": "27f7f70bac6762af907315475cf29d0934ee76e3ddfbfbbffc6b4b620f390d9a",
         "size": 4458
       },
+      "src/credentials/first_run_setup.ts": {
+        "sha256": "132e943124b4da157a05edd893035094e42a0c33aa7feded419cf2dbe436e1dc",
+        "size": 4620
+      },
       "src/credentials/index.ts": {
         "sha256": "f6c9fe20d1e31193445f3bdd141c597e29efc16c3cbf494acd60ef978a16f027",
         "size": 1356
@@ -89,8 +93,8 @@
         "size": 15365
       },
       "src/credentials/master_key_provider.ts": {
-        "sha256": "f2b3f8aef5dab731a1d9e23963ca6a1141117d4ae51fb540530f0fe36feb69ba",
-        "size": 7193
+        "sha256": "ae3ea6d9052911e3604c64a2f5cec9d820139d6b042763f54242d7dabc69e9dd",
+        "size": 9807
       },
       "src/credentials/reauth_flow.ts": {
         "sha256": "21fcd756a407067694daef1182d65ca56e74f3dcdebe4b114b37b86a75cc4d83",
@@ -149,8 +153,8 @@
         "size": 17326
       },
       "src/main.ts": {
-        "sha256": "627b6da09581cc13c35a9c0065e266d875baf16b6c5536b1c3e12f98194ef7c9",
-        "size": 41543
+        "sha256": "103c1a5e76edb5ca13b3eedf247db79495c67a538ed40870455be3a704ba85b0",
+        "size": 42675
       },
       "src/media/downloader.ts": {
         "sha256": "8390657b451405ed0e0c93dc036910244a8a82cffd72f89afeed04093406eb59",
@@ -539,8 +543,8 @@
         "size": 2616
       },
       "dist/config/defaults.js": {
-        "sha256": "b378953495b7b691b91a73c6bfe6c991f55b920255bb1f56ef128cf56c2a8024",
-        "size": 3977
+        "sha256": "a4fdee874232dc3a46f85737ecec4ff422f78504ef5b580b8ee6a872c790fbe8",
+        "size": 4002
       },
       "dist/config/errors.js": {
         "sha256": "7f550a15f4f06bb7e0dbbf3e7f9437b119ef9a976bc94b57cedf563ab52d8575",
@@ -559,8 +563,8 @@
         "size": 1681
       },
       "dist/config/schemas.js": {
-        "sha256": "dac02832f327602363f63de6693d2538ee2cdb2cf98d957dd86d092a7fda75d1",
-        "size": 20266
+        "sha256": "a4434ee316bbd19dcff8ca805d9cf1e42d735cb048d659a0e45810b484106e03",
+        "size": 20993
       },
       "dist/core/audit.js": {
         "sha256": "e3fdc25a8cc5441980bd6f071e532b89fa01315c5bb19891279275cec5c83668",
@@ -606,6 +610,10 @@
         "sha256": "017ee774d97d8089ec5fa5dbdd1f5b4bc6a4138f730f3b10356d3249fc144ac6",
         "size": 4309
       },
+      "dist/credentials/first_run_setup.js": {
+        "sha256": "892ab1011035fae87712fc826a7249ea317b673946415aee148f290570db789d",
+        "size": 2935
+      },
       "dist/credentials/index.js": {
         "sha256": "70dd84948c8293f6a86b63a8efc5d6ab85dab49e459cbd41e43e70de9b02bf4e",
         "size": 705
@@ -619,8 +627,8 @@
         "size": 13727
       },
       "dist/credentials/master_key_provider.js": {
-        "sha256": "d264cc563a6d30c28126d4991de0e56b2a2730e334ec6a8ea7796506852f6e6c",
-        "size": 4479
+        "sha256": "77c85b56ae3dbd728dc7bf8b7874f23111c77dc0a6abeab248273c36cbed21c5",
+        "size": 7015
       },
       "dist/credentials/reauth_flow.js": {
         "sha256": "6e509675367142413da3cb14b9b7c1fb6bddb98ae5b7ed7a4333e3d0dcd15947",
@@ -679,8 +687,8 @@
         "size": 14900
       },
       "dist/main.js": {
-        "sha256": "e30ca435143912504d34d4a2927c54f0df32269cd6544f75e891227f8a7570a0",
-        "size": 38176
+        "sha256": "192d831b989399d8e648b7fba53d1da1efd79ef4f053fb85638834777862f02d",
+        "size": 39284
       },
       "dist/media/downloader.js": {
         "sha256": "c9683b39bef2a5976ad12404cc8951e3dcc665a0cf7d0a2dec4c99e6bdd9b463",
@@ -691,8 +699,8 @@
         "size": 5984
       },
       "dist/onboarding/applier.js": {
-        "sha256": "256d0528204a768f554ca529aac5495525c008f156a9325f8935353c503c61b6",
-        "size": 12856
+        "sha256": "0da90e5f8e8b2b1eac49e44ca09655547c71a5ce18dfa93620bed67216b4a4b4",
+        "size": 15167
       },
       "dist/onboarding/apply-lock.js": {
         "sha256": "287cfaa762998c0f4f8b290a3f244ecc34c78907f1a2b32706a71e7da453db66",
@@ -702,13 +710,17 @@
         "sha256": "607ca88669f10688f490560082a5f882ef8916a0e4251024fa893bdf9e978eb1",
         "size": 3482
       },
+      "dist/onboarding/archetype_ids.js": {
+        "sha256": "493757c4298082d6085bcd9437a9787a4ec94e0095a2b414f7d01637c6e25850",
+        "size": 2132
+      },
       "dist/onboarding/merge.js": {
         "sha256": "3ac084502c52152e069673719058fdebfd465e08ff5abadf336c2712fd5c36f2",
         "size": 2634
       },
       "dist/onboarding/schema.js": {
-        "sha256": "2a5c551ad48164c5ec02e7fcd3474c65b5bf4a98a4c472418d645b8c716b9f7f",
-        "size": 4165
+        "sha256": "7151fed4ea43357e7dad813d8975bb6b31b27883575b610726db4096bcc63f83",
+        "size": 5354
       },
       "dist/outbound/boundary_checker.js": {
         "sha256": "f0a2e665bb89b62b07b378ff581f226eb421e0df461212ad71b8c0b8b7e48a5d",
@@ -943,8 +955,8 @@
         "size": 6361
       },
       "dist/server/routes/onboarding.js": {
-        "sha256": "f197a5201409808161dae2142bacb6bf19f56eed5f38e1d0f127707063d06530",
-        "size": 4867
+        "sha256": "fe3a4de255adec2f1fec0426601b727a581ef4219eb202f46391fb2d8484e264",
+        "size": 6280
       },
       "dist/server/routes/operator_feedback.js": {
         "sha256": "98b735fb152b3a4c15a4491f714287d398e27acdfadccde1efad76d819c33706",
@@ -1055,8 +1067,8 @@
         "size": 399
       },
       "dist/values/validator.js": {
-        "sha256": "485c98acdc597a78c900d3de8f3989292e10dfbf2df9d38f9674fe310bae34f9",
-        "size": 4889
+        "sha256": "8b7939a8e6056fee97121244147d06d1fb86426cdab4b94c19f175f476924e6d",
+        "size": 12053
       }
     },
     "dependencies": {
