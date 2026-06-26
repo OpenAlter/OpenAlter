@@ -72,7 +72,10 @@ automatically.
 
 ## Quick Start
 
-### Option A: Local (recommended for first try)
+> **Docker Compose (Option B) is the supported deployment path.** The local
+> run below (Option A) is for testing and development only.
+
+### Option A: Local (testing & development only)
 
 ```bash
 git clone https://github.com/OpenAlter/OpenAlter.git && cd OpenAlter
@@ -82,42 +85,41 @@ pnpm start
 # Open http://localhost:3847 — the in-app onboarding wizard guides setup
 ```
 
-The API token is auto-generated and printed to console on first start.
-Copy it — the Dashboard needs it to authenticate. Default config files
-(`operator.yaml`, `filters.yaml`, `platforms.yaml`) are created in
-`config/` on first run; the onboarding wizard fills in identity, topics,
-and filters from your chosen archetype. Power users can skip the wizard
-by hand-editing `config/operator.yaml` (see [`operator.yaml.example`](./operator.yaml.example)
-for a richly-commented reference) or [`docs/values.md`](./docs/values.md) for
-values-engine details.
+In this local mode the API token is auto-generated and printed to the console
+on first start (copy it — the Dashboard needs it to authenticate), and the
+master key is prompted for via the OS keychain. For the supported Docker path,
+both are instead generated and verified up front by `pnpm run setup:keys` (see
+Option B). Default config files (`operator.yaml`, `filters.yaml`,
+`platforms.yaml`) are created in `config/` on first run; the in-app onboarding
+wizard fills in identity, topics, and filters from your chosen archetype. Power
+users can skip the wizard by hand-editing `config/operator.yaml` (see
+[`operator.yaml.example`](./operator.yaml.example) for a richly-commented
+reference) or [`docs/values.md`](./docs/values.md) for values-engine details.
 
-### Option B: Docker Compose
+### Option B: Docker Compose (recommended / supported)
 
 ```bash
 git clone https://github.com/OpenAlter/OpenAlter.git && cd OpenAlter
 pnpm install               # Installs root + dashboard (pnpm workspace)
+pnpm run setup:keys        # Generate + verify your API token and MASTER_KEY (wallet-style)
 pnpm run setup:docker      # Creates the two Docker networks
 pnpm run build             # Compile before Docker build
 pnpm run build:scraper     # Build the scraper image (openalter-scraper:latest)
-
-# First run (fresh install) — generate the master key once and persist it:
-openssl rand -hex 32 > .master-key
-chmod 600 .master-key
-export MASTER_KEY="$(cat .master-key)"
 pnpm run docker:start
-
-# Subsequent starts (same machine) — re-export from the saved file:
-#   export MASTER_KEY="$(cat .master-key)"
-#   pnpm run docker:start
 
 # Open http://localhost:3847 — the onboarding wizard guides setup
 ```
 
-> ⚠ **Back up `.master-key` to a password manager.** It is the only thing
-> standing between you and `credentials.enc` — lose it and every Twitter
-> session must be re-paired. Re-running `openssl rand -hex 32` generates
-> a *different* key each time, which will fail to decrypt the existing
-> store. The file is gitignored; do not commit it.
+> ⚠ **Save both keys when `setup:keys` shows them — they are displayed once.**
+> `pnpm run setup:keys` generates your **API token** (the Dashboard login) and
+> your **MASTER_KEY** (which encrypts `credentials.enc`), then makes you
+> re-enter both to confirm you saved them — like confirming a crypto-wallet
+> seed phrase. On success it writes the token to `config/operator.yaml` and
+> `MASTER_KEY` to `.env`, which Docker Compose auto-loads — so there is no
+> `export` step on this or later starts. Lose the master key and every Twitter
+> session must be re-paired. Both `.env` and `.master-key` are gitignored —
+> keep the keys in a password manager. To rotate keys later, re-run
+> `pnpm run setup:keys --force` (this invalidates an existing `credentials.enc`).
 
 Docker Compose automatically connects OpenAlter to the Ollama
 container — no need to change `ollama.base_url` in your config.
@@ -162,11 +164,12 @@ flow, reset modes, and HTTP surface.
 OpenAlter encrypts `credentials.enc` (your Twitter session cookie) with
 a key derived from a master password.
 
-- **Local (Option A):** macOS Keychain / Linux Secret Service prompts
-  once on first start and stores the password for future boots.
-- **Docker (Option B):** generate once into `.master-key` (gitignored),
-  then export `MASTER_KEY="$(cat .master-key)"` on every start. See
-  the QuickStart above for the full sequence.
+- **Docker (Option B — supported path):** `pnpm run setup:keys` generates the
+  master key, displays it for you to save, verifies you re-entered it, and
+  writes it to `.env`. Docker Compose auto-loads `.env`, so no `export` step is
+  needed now or on later starts. See the QuickStart above.
+- **Local (Option A — for testing only):** macOS Keychain / Linux Secret
+  Service prompts once on first start and stores the password for future boots.
 
 **Store it in a password manager.** Losing the master key means
 re-pairing Twitter — it cannot be recovered from a `credentials.enc`
@@ -176,7 +179,7 @@ backup alone.
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `server.api_token` | auto-generated | Bearer token for API/Dashboard auth |
+| `server.api_token` | set by `setup:keys` | Bearer token for API/Dashboard auth (auto-generated on first local start if still empty) |
 | `models.l2` | `llama3.2:3b` | Ollama model for content categorization |
 | `models.l3` | `llama3.1:8b` | Ollama model for relevance scoring |
 | `models.embedding` | `nomic-embed-text` | Embedding model for dedup + RAG |
@@ -295,8 +298,12 @@ Ensure Ollama is running: `ollama serve`. Verify it responds:
 starts automatically — check logs: `npm run docker:logs`.
 
 **Wrong API token**
-The token is printed to console on first start. If lost, set a new one
-in `config/operator.yaml` under `server.api_token` and restart.
+On the Docker path the token is the one `pnpm run setup:keys` showed you and
+wrote to `config/operator.yaml` (`server.api_token`). If you lost it, read it
+back from that file, or rotate it with `pnpm run setup:keys --force` (note:
+`--force` also regenerates `MASTER_KEY`, which invalidates an existing
+`credentials.enc` — you'll have to re-pair every platform). On the local path
+(Option A) the token is printed to the console on first start.
 
 **Docker scraper won't start**
 Ensure Docker is running and the `openalter-scraper:latest` image exists.
@@ -314,7 +321,10 @@ Or via API: `POST /api/v1/credentials/twitter/reauth`.
 3. Ensure Dashboard was built: `npm run build:dashboard`
 
 **Missing operator.yaml**
-Run `pnpm run setup` to create it from the template.
+`pnpm run setup:keys` scaffolds it (and seeds the API token) before first
+start; it is also self-seeded on first container/local boot. To create it
+from the commented template by hand, copy [`operator.yaml.example`](./operator.yaml.example)
+to `config/operator.yaml`.
 
 **`Error response from daemon: network openalter-login-net not found`**
 The two Docker networks weren't created. Run `pnpm run setup:docker`,
@@ -325,9 +335,12 @@ docker network create --driver bridge --internal=false openalter-scraper-net
 ```
 
 **App appears hung on first local start**
-On macOS/Linux the first boot prompts for a master-key password on
-stdin (stored in Keychain / Secret Service for future boots). It's
-waiting for your input, not hanging. Subsequent starts are silent.
+This applies to the local path (Option A) only. On macOS/Linux the first
+boot prompts for a master-key password on stdin (stored in Keychain / Secret
+Service for future boots). It's waiting for your input, not hanging.
+Subsequent starts are silent. On the Docker path the master key is supplied
+non-interactively from `.env` (written by `pnpm run setup:keys`), so the
+container never prompts.
 
 **noVNC port already in use during reauth**
 The login container publishes noVNC on `127.0.0.1:15900` by default.
@@ -355,7 +368,8 @@ pnpm run build:dashboard # Dashboard only
 | `pnpm run dev` | Development mode with hot reload |
 | `pnpm run build` | Compile backend + build Dashboard |
 | `pnpm run build:scraper` | Build the `openalter-scraper:latest` Docker image |
-| `pnpm run setup` | No-op (config files self-seed on first run) |
+| `pnpm run setup:keys` | Generate, display, and verify (re-entry) your API token + `MASTER_KEY`; writes the token to `config/operator.yaml` and `MASTER_KEY` to `.env`. Add `--force` to rotate existing keys |
+| `pnpm run setup` | Points you at `setup:keys` (config files also self-seed on first run) |
 | `pnpm run setup:docker` | Create `openalter-login-net` and `openalter-scraper-net` Docker networks |
 | `pnpm run pair-device` | Generate a pairing code for the mobile app (see [docs/mobile.md](./docs/mobile.md)) |
 | `pnpm test` | Run all tests |

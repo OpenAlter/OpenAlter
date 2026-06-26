@@ -38,7 +38,7 @@ This document is the **constitution**; code is the **law** that must implement a
 |---|---|
 | Config files | `operator.yaml`, `filters.yaml`, `platforms.yaml` |
 | Credential store | Encrypted session cookies, API tokens, cloud LLM API keys (AES-256-GCM) |
-| Master keys | Keychain reference or encrypted key file |
+| Master key | Derives the credential-store AES key (scrypt). Local: OS Keychain / Secret Service. Docker: `MASTER_KEY` env var, sourced from a gitignored `.env` (written by `setup:keys`) or `.master-key` file |
 | Config version history | Previous config versions for rollback (`config/history/*.bak`) |
 
 **Rules:**
